@@ -6,15 +6,16 @@ namespace Stu\Component\Anomaly\Type;
 
 use Stu\Component\Anomaly\AnomalyCreationInterface;
 use Stu\Module\Commodity\CommodityTypeConstants;
+use Stu\Module\Control\StuTime;
 use Stu\Module\Spacecraft\Lib\Message\MessageCollectionInterface;
 use Stu\Module\Spacecraft\Lib\SpacecraftWrapperInterface;
 use Stu\Orm\Entity\Anomaly;
+use Stu\Orm\Entity\Location;
 use Stu\Orm\Entity\Map;
 use Stu\Orm\Repository\LayerRepositoryInterface;
 use Stu\Orm\Repository\MapRepositoryInterface;
 use Stu\Orm\Repository\StorageRepositoryInterface;
 
-//TODO unit tests
 final class AdventDoorHandler implements AnomalyHandlerInterface
 {
     private const int ADVENT_DOOR_AMOUNT = 5;
@@ -23,18 +24,16 @@ final class AdventDoorHandler implements AnomalyHandlerInterface
         private MapRepositoryInterface $mapRepository,
         private LayerRepositoryInterface $layerRepository,
         private AnomalyCreationInterface $anomalyCreation,
-        private StorageRepositoryInterface $storageRepository
+        private StorageRepositoryInterface $storageRepository,
+        private StuTime $stuTime
     ) {}
 
     /** create advent door anomalies on first of december */
     #[\Override]
     public function checkForCreation(): void
     {
-        $hour = (int)date("G");
-        $day = (int)date("j");
-        $month = (int)date("n");
-
-        if ($month !== 12 || $day !== 1 || $hour !== 0) {
+        $now = $this->stuTime->dateTime();
+        if ($now->format('m-d-H') !== '12-01-00') {
             return;
         }
 
@@ -44,7 +43,7 @@ final class AdventDoorHandler implements AnomalyHandlerInterface
             $this->anomalyCreation->create(
                 AnomalyTypeEnum::SPECIAL_ADVENT_DOOR,
                 $this->getRandomMap()
-            );
+            )->setData($now->format('Y-m-d'));
         }
     }
 
@@ -52,22 +51,26 @@ final class AdventDoorHandler implements AnomalyHandlerInterface
     #[\Override]
     public function handleSpacecraftTick(Anomaly $anomaly): void
     {
-        $hour = (int)date("G");
-        if ($hour !== 0) {
+        $today = $this->stuTime->dateTime()->format('Y-m-d');
+        if ($anomaly->getData() === $today) {
             return;
         }
 
-        $anomaly->setLocation($this->getRandomMap());
+        $anomaly->setLocation($this->getRandomMap($anomaly->getLocation()))
+            ->setData($today);
     }
 
-    private function getRandomMap(): Map
+    private function getRandomMap(?Location $previousLocation = null): Map
     {
         $layer = $this->layerRepository->getDefaultLayer();
 
         while (true) {
             $map = $this->mapRepository->getRandomPassableUnoccupiedWithoutDamage($layer);
 
-            if (!$map->isAnomalyForbidden()) {
+            if ($map !== $previousLocation
+                && !$map->isAnomalyForbidden()
+                && !$map->hasAnomaly(AnomalyTypeEnum::SPECIAL_ADVENT_DOOR)
+            ) {
                 return $map;
             }
         }

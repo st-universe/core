@@ -113,7 +113,6 @@ class Anomaly implements SpacecraftDestroyerInterface
     public function setLocation(?Location $location): Anomaly
     {
         $old = $this->location;
-        $this->location = $location;
         $key = $this->anomalyType->getId();
 
         if ($old !== null) {
@@ -125,6 +124,8 @@ class Anomaly implements SpacecraftDestroyerInterface
             $location->getAnomalies()->toArray(); // make sure the collection is initialized
             $location->getAnomalies()->set($key, $this);
         }
+
+        $this->location = $location;
 
         return $this;
     }
