@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Stu;
 
+use DateTime;
 use Doctrine\Migrations\Configuration\EntityManager\ExistingEntityManager;
 use Doctrine\Migrations\Configuration\Migration\PhpFile;
 use Doctrine\Migrations\DependencyFactory;
@@ -152,6 +153,9 @@ abstract class IntegrationTestCase extends StuTestCase
         $stuTimeMock->shouldReceive('time')
             ->zeroOrMoreTimes()
             ->andReturn(1732214228);
+        $stuTimeMock->shouldReceive('dateTime')
+            ->zeroOrMoreTimes()
+            ->andReturnUsing(static fn (): DateTime => new DateTime('@1732214228'));
         $stuTimeMock->shouldReceive('date')
             ->with('d M Y')
             ->zeroOrMoreTimes()
