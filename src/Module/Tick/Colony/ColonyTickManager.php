@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Stu\Module\Tick\Colony;
 
+use Doctrine\ORM\EntityManagerInterface;
 use Stu\Component\Building\BuildingFunctionEnum;
 use Stu\Component\Colony\ColonyFunctionManagerInterface;
 use Stu\Component\Crew\CrewCountRetrieverInterface;
 use Stu\Component\Player\CrewLimitCalculatorInterface;
 use Stu\Module\Colony\Lib\ColonyLibFactoryInterface;
+use Stu\Module\Config\StuConfigInterface;
 use Stu\Module\Crew\Lib\CrewCreatorInterface;
 use Stu\Module\Message\Lib\PrivateMessageFolderTypeEnum;
 use Stu\Module\Message\Lib\PrivateMessageSenderInterface;
@@ -33,7 +35,9 @@ class ColonyTickManager extends AbstractTickManager implements ColonyTickManager
         private CrewLimitCalculatorInterface $crewLimitCalculator,
         private ColonyLibFactoryInterface $colonyLibFactory,
         private LockManagerInterface $lockManager,
-        private Ubench $benchmark
+        private Ubench $benchmark,
+        private StuConfigInterface $config,
+        private EntityManagerInterface $entityManager
     ) {}
 
     #[\Override]
@@ -41,6 +45,13 @@ class ColonyTickManager extends AbstractTickManager implements ColonyTickManager
     {
         $this->setLock($batchGroup);
         try {
+            if (
+                !$this->config->getDbSettings()->useSqlite()
+                && $this->entityManager->getConnection()->isTransactionActive()
+            ) {
+                $this->colonyRepository->lockBatchUsersForUpdate($batchGroup, $batchGroupCount);
+            }
+
             $entityCount = $this->colonyLoop($batchGroup, $batchGroupCount);
             $this->proceedCrewTraining($batchGroup, $batchGroupCount);
 

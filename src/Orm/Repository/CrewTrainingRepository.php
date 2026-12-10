@@ -67,7 +67,7 @@ final class CrewTrainingRepository extends EntityRepository implements CrewTrain
                 sprintf(
                     'SELECT ct
                     FROM %s ct
-                    WHERE MOD(ct.colony_id, :groupCount) + 1 = :groupId
+                    WHERE MOD(ct.user_id, :groupCount) + 1 = :groupId
                     AND ct.user_id != :idNoOne',
                     CrewTraining::class
                 ),
