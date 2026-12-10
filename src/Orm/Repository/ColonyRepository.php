@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Stu\Orm\Repository;
 
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\NoResultException;
 use Doctrine\ORM\Query\ResultSetMapping;
@@ -176,6 +177,28 @@ final class ColonyRepository extends EntityRepository implements ColonyRepositor
                 'groupCount' => $batchGroupCount,
                 'userId' => UserConstants::USER_NOONE
             ])
+            ->getResult();
+    }
+
+    #[\Override]
+    public function lockBatchUsersForUpdate(int $batchGroup, int $batchGroupCount): void
+    {
+        $this->getEntityManager()
+            ->createQuery(
+                sprintf(
+                    'SELECT u.id FROM %s u
+                    WHERE MOD(u.id, :groupCount) + 1 = :groupId
+                    AND u.id != :userId
+                    ORDER BY u.id ASC',
+                    User::class
+                )
+            )
+            ->setParameters([
+                'groupId' => $batchGroup,
+                'groupCount' => $batchGroupCount,
+                'userId' => UserConstants::USER_NOONE
+            ])
+            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
             ->getResult();
     }
 

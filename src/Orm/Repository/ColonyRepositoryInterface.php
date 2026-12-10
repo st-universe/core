@@ -45,6 +45,8 @@ interface ColonyRepositoryInterface extends ObjectRepository
      */
     public function getByBatchGroup(int $batchGroup, int $batchGroupCount): array;
 
+    public function lockBatchUsersForUpdate(int $batchGroup, int $batchGroupCount): void;
+
     /**
      * @return array<Colony>
      */

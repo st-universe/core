@@ -33,13 +33,14 @@ class SubspaceLayerTest extends TwigTestCase
         $anomalyRepositoryMock = $this->mock(AnomalyRepositoryInterface::class);
         $anomalyRepositoryMock->shouldReceive('getClosestAnomalyDistance')
             ->with(Mockery::any())
+            ->once()
             ->andReturn(null);
 
         $this->getContainer()->setAdditionalService(AnomalyRepositoryInterface::class, $anomalyRepositoryMock);
 
         $this->renderSnapshot(
             102,
-            ShowSpacecraft::class,
+            $this->getContainer()->make(ShowSpacecraft::class),
             ['id' => 102102]
         );
     }
