@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Stu\Module\Spacecraft\Action\AttackBuilding;
 
+use Override;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use request;
 use Stu\Component\Building\BuildingFunctionEnum;
@@ -15,7 +16,7 @@ use Stu\Component\Game\ModuleEnum;
 use Stu\Component\Player\Relation\PlayerRelationDeterminatorInterface;
 use Stu\Lib\Information\InformationWrapper;
 use Stu\Module\Colony\Lib\PlanetFieldTypeRetrieverInterface;
-use Stu\Module\Control\ActionControllerInterface;
+use Stu\Module\Control\CombatActionControllerInterface;
 use Stu\Module\Control\Component\Action\ActionControllerContext;
 use Stu\Module\Message\Lib\PrivateMessageFolderTypeEnum;
 use Stu\Module\Message\Lib\PrivateMessageSenderInterface;
@@ -36,7 +37,7 @@ use Stu\Orm\Repository\ColonyProtectionRepositoryInterface;
 use Stu\Orm\Repository\ColonyRepositoryInterface;
 use Stu\Orm\Repository\PlanetFieldRepositoryInterface;
 
-final class AttackBuilding implements ActionControllerInterface
+final class AttackBuilding implements CombatActionControllerInterface
 {
     public const string ACTION_IDENTIFIER = 'B_ATTACK_BUILDING';
 
@@ -60,7 +61,7 @@ final class AttackBuilding implements ActionControllerInterface
         private ColonyProtectionRepositoryInterface $colonyProtectionRepository
     ) {}
 
-    #[\Override]
+    #[Override]
     public function handle(ActionControllerContext $context): void
     {
         $user = $context->getUser();
@@ -290,7 +291,7 @@ final class AttackBuilding implements ActionControllerInterface
         ));
     }
 
-    #[\Override]
+    #[Override]
     public function performSessionCheck(): bool
     {
         return true;

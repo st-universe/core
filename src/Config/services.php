@@ -37,6 +37,7 @@ use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Ubench;
 
 use function DI\autowire;
+use function DI\factory;
 use function DI\get;
 
 return [
@@ -52,6 +53,10 @@ return [
     StuConfigInterface::class => autowire(StuConfig::class),
     SessionStarterInterface::class => autowire(SessionStarter::class),
     GameRequestRunnerInterface::class => autowire(GameRequestRunner::class),
+    GameRequestTransaction::class => autowire()->constructorParameter(
+        'logger',
+        factory(static fn () => StuLogger::getLogger(LogTypeEnum::DEFAULT))
+    ),
     CacheProviderInterface::class => autowire(CacheProvider::class),
     CacheItemPoolInterface::class => function (ContainerInterface $c): CacheItemPoolInterface {
         $stuConfig = $c->get(StuConfigInterface::class);

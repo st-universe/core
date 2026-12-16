@@ -13,7 +13,7 @@ use Stu\Lib\Interaction\InteractionCheckerBuilderFactoryInterface;
 use Stu\Lib\Interaction\InteractionCheckType;
 use Stu\Lib\Pirate\PirateReactionInterface;
 use Stu\Lib\Pirate\PirateReactionTriggerEnum;
-use Stu\Module\Control\ActionControllerInterface;
+use Stu\Module\Control\CombatActionControllerInterface;
 use Stu\Module\Control\Component\Action\ActionControllerContext;
 use Stu\Module\Spacecraft\Lib\Battle\FightLibInterface;
 use Stu\Module\Spacecraft\Lib\Battle\SpacecraftAttackCoreInterface;
@@ -24,7 +24,7 @@ use Stu\Orm\Entity\Ship;
 use Stu\Orm\Entity\Spacecraft;
 
 //TODO unit tests and request class
-final class AttackSpacecraft implements ActionControllerInterface
+final class AttackSpacecraft implements CombatActionControllerInterface
 {
     public const string ACTION_IDENTIFIER = 'B_ATTACK_SPACECRAFT';
 

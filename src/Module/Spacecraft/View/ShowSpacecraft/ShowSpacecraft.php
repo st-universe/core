@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Stu\Module\Spacecraft\View\ShowSpacecraft;
 
-use InvalidArgumentException;
+use Override;
 use request;
 use Stu\Component\Game\JavascriptExecutionTypeEnum;
 use Stu\Component\Player\ColonizationCheckerInterface;
@@ -12,7 +12,6 @@ use Stu\Component\Quest\AwayMission\AwayMissionAccess;
 use Stu\Component\Spacecraft\Crew\SpacecraftCrewCalculatorInterface;
 use Stu\Component\Spacecraft\Nbs\NbsUtilityInterface;
 use Stu\Component\Spacecraft\System\SpacecraftSystemTypeEnum;
-use Stu\Config\Init;
 use Stu\Extension\ExtensionHooks;
 use Stu\Lib\Map\NavPanel\NavPanel;
 use Stu\Lib\Session\SessionStorageInterface;
@@ -48,6 +47,7 @@ final class ShowSpacecraft implements ViewControllerInterface, ViewWithTutorialI
 
     public function __construct(
         private readonly SpacecraftViewLoader $spacecraftViewLoader,
+        private readonly SpacecraftShowStrategyProvider $spacecraftShowStrategyProvider,
         private readonly UserLayerRepositoryInterface $userLayerRepository,
         private readonly AnomalyRepositoryInterface $anomalyRepository,
         private readonly DatabaseCategoryWrapperFactoryInterface $databaseCategoryWrapperFactory,
@@ -64,7 +64,7 @@ final class ShowSpacecraft implements ViewControllerInterface, ViewWithTutorialI
         $this->loggerUtil = $this->loggerUtilFactory->getLoggerUtil();
     }
 
-    #[\Override]
+    #[Override]
     public function handle(ViewControllerContext $game): void
     {
         $user = $game->getUser();
@@ -78,12 +78,7 @@ final class ShowSpacecraft implements ViewControllerInterface, ViewWithTutorialI
         }
         $spacecraft = $wrapper->get();
 
-        $spacecraftTypeShowStrategy = Init::getContainer()->getDefinedImplementationsOf(SpacecraftTypeShowStragegyInterface::class)->get($spacecraft->getType()->value);
-        if ($spacecraftTypeShowStrategy === null) {
-            throw new InvalidArgumentException('this should not happen');
-        }
-
-        $spacecraftTypeShowStrategy
+        $this->spacecraftShowStrategyProvider->get($spacecraft->getType())
             ->appendNavigationPart($game)
             ->setTemplateVariables($spacecraftId, $game);
 

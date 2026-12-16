@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Stu\Config;
 
+use Override;
 use request;
 use Stu\Component\Game\ModuleEnum;
 use Stu\Component\Logging\GameRequest\GameRequestSaverInterface;
@@ -16,6 +17,7 @@ use Stu\Module\Control\GameSessionInitializerInterface;
 use Stu\Orm\Entity\GameRequest;
 use Stu\Orm\Repository\GameRequestRepositoryInterface;
 use Stu\Orm\Repository\GameTurnRepositoryInterface;
+use Throwable;
 
 final class GameRequestRunner implements GameRequestRunnerInterface
 {
@@ -33,7 +35,7 @@ final class GameRequestRunner implements GameRequestRunnerInterface
         private readonly AdminImpersonationInterface $impersonation
     ) {}
 
-    #[\Override]
+    #[Override]
     public function run(ModuleEnum $module): void
     {
         $this->sessionStarter->start();
@@ -54,8 +56,11 @@ final class GameRequestRunner implements GameRequestRunnerInterface
             $gameRequest->setUserId($user);
             $gameRequest->setAdminAccess($this->impersonation->getAdminId(), $this->impersonation->getTargetId());
             $this->gameController->main($module, $gameRequest);
-        } catch (SessionInvalidException) {
+        } catch (SessionInvalidException $error) {
             $errorOccured = true;
+            if ($this->gameController->getGameData()->combatCommitted) {
+                throw $error;
+            }
             if (session_status() === PHP_SESSION_ACTIVE) {
                 session_destroy();
             }
@@ -65,6 +70,9 @@ final class GameRequestRunner implements GameRequestRunnerInterface
             } else {
                 header(self::REDIRECT_TO_DOMAIN_ROOT);
             }
+        } catch (Throwable $error) {
+            $errorOccured = $this->gameController->getGameData()->combatCommitted;
+            throw $error;
         } finally {
             $this->gameRequestSaver->save($gameRequest, $errorOccured);
         }

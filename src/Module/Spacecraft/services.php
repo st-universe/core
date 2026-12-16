@@ -294,6 +294,7 @@ use Stu\Module\Spacecraft\View\ShowSectorScan\ShowSectorScan;
 use Stu\Module\Spacecraft\View\ShowSelfDestruct\ShowSelfDestruct;
 use Stu\Module\Spacecraft\View\ShowShipCommunication\ShowShipCommunication;
 use Stu\Module\Spacecraft\View\ShowSpacecraft\ShowSpacecraft;
+use Stu\Module\Spacecraft\View\ShowSpacecraft\SpacecraftShowStrategyProvider;
 use Stu\Module\Spacecraft\View\ShowSpacecraft\SpacecraftTypeShowStragegyInterface;
 use Stu\Module\Spacecraft\View\ShowSpacecraftDetails\ShowSpacecraftDetails;
 use Stu\Module\Spacecraft\View\ShowSpacecraftStorage\ShowSpacecraftStorage;
@@ -441,6 +442,7 @@ return [
     SpacecraftSystemCreationInterface::class => autowire(SpacecraftSystemCreation::class),
     SpacecraftCreatorInterface::class => autowire(SpacecraftCreator::class),
     SpacecraftCorrectorInterface::class => autowire(SpacecraftCorrector::class),
+    SpacecraftShowStrategyProvider::class => autowire()->constructorParameter('container', get(ContainerInterface::class)),
     SpacecraftTypeShowStragegyInterface::class => [
         SpacecraftTypeEnum::SHIP->value => autowire(ShipShowStrategy::class),
         SpacecraftTypeEnum::STATION->value => autowire(StationShowStrategy::class)

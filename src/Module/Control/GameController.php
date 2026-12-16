@@ -2,6 +2,7 @@
 
 namespace Stu\Module\Control;
 
+use Override;
 use Stu\Component\Game\ModuleEnum;
 use Stu\Exception\AccessViolationException;
 use Stu\Lib\Information\InformationWrapper;
@@ -40,13 +41,13 @@ final class GameController implements GameControllerInterface
         $this->gameData = new GameData();
     }
 
-    #[\Override]
+    #[Override]
     public function getGameData(): GameData
     {
         return $this->gameData;
     }
 
-    #[\Override]
+    #[Override]
     public function getUser(): User
     {
         $user = $this->session->getUser();
@@ -57,19 +58,19 @@ final class GameController implements GameControllerInterface
         return $user;
     }
 
-    #[\Override]
+    #[Override]
     public function hasUser(): bool
     {
         return $this->session->getUser() !== null;
     }
 
-    #[\Override]
+    #[Override]
     public function getGameRequest(): GameRequest
     {
         return $this->gameRequest;
     }
 
-    #[\Override]
+    #[Override]
     public function main(ModuleEnum $module, GameRequest $gameRequest): void
     {
         $this->gameData->viewContext[ViewContextMetadataTypeEnum::MODULE_VIEW->value] = $module;
@@ -102,22 +103,26 @@ final class GameController implements GameControllerInterface
 
         ob_start();
         echo $this->gameResponseFinalizer->finalize($this, $gameRequest);
-        ob_end_flush();
+        if ($this->gameData->combatCommitted) {
+            $this->gameData->pendingCombatHtml = (string) ob_get_clean();
+        } else {
+            ob_end_flush();
+        }
     }
 
-    #[\Override]
+    #[Override]
     public function getInfo(): InformationWrapper
     {
         return $this->gameData->gameInformations;
     }
 
-    #[\Override]
+    #[Override]
     public function getCurrentRound(): GameTurn
     {
         return $this->gameTurnProvider->getCurrentRound();
     }
 
-    #[\Override]
+    #[Override]
     public function resetGameData(): void
     {
         $this->gameData = new GameData();

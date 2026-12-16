@@ -6,18 +6,26 @@ namespace Stu\Module\Control\Component;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Mockery\MockInterface;
+use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
 use request;
+use Stu\Component\Borg\BorgAssimilationActionGuard;
 use Stu\Component\Game\ModuleEnum;
 use Stu\Exception\EntityLockedException;
 use Stu\Exception\SanityCheckException;
 use Stu\Lib\Information\InformationWrapper;
 use Stu\Module\Control\AccessCheckInterface;
 use Stu\Module\Control\ActionControllerInterface;
+use Stu\Module\Control\CombatActionControllerInterface;
 use Stu\Module\Control\Component\Action\ActionContextFactoryInterface;
 use Stu\Module\Control\Component\Action\ActionControllerContext;
 use Stu\Module\Control\GameControllerInterface;
+use Stu\Module\Control\GameData;
 use Stu\Module\Control\StuTime;
+use Stu\Module\Spacecraft\View\ShowSpacecraft\ShowSpacecraft;
 use Stu\Orm\Entity\GameRequest;
+use Stu\Orm\Repository\CrewAssignmentRepositoryInterface;
+use Stu\Orm\Repository\SpacecraftRepositoryInterface;
 use Stu\StuTestCase;
 
 class CallbackExecutionTest extends StuTestCase
@@ -30,7 +38,7 @@ class CallbackExecutionTest extends StuTestCase
 
     private CallbackExecution $subject;
 
-    #[\Override]
+    #[Override]
     public function setUp(): void
     {
         $this->controllerDiscovery = $this->mock(ControllerDiscoveryInterface::class);
@@ -141,17 +149,28 @@ class CallbackExecutionTest extends StuTestCase
         $this->subject->execute(ModuleEnum::ALLIANCE, $game);
     }
 
-    public function testExecuteExpectInfoIfEntityLocked(): void
+    public static function controllerTypes(): iterable
+    {
+        yield 'ordinary action' => [ActionControllerInterface::class];
+        yield 'combat action' => [CombatActionControllerInterface::class];
+    }
+
+    #[DataProvider('controllerTypes')]
+    public function testExecuteExpectInfoIfEntityLocked(string $controllerType): void
     {
         $game = $this->mock(GameControllerInterface::class);
         $context = $this->mock(ActionControllerContext::class);
         $info = $this->mock(InformationWrapper::class);
         $gameRequest = $this->mock(GameRequest::class);
-        $controller1 = $this->mock(ActionControllerInterface::class);
+        $controller1 = $this->mock($controllerType);
         $controller2 = $this->mock(ActionControllerInterface::class);
         $exception = new EntityLockedException('LOCKED');
 
-        request::setMockVars(['B_DO_THIS' => 1]);
+        request::setMockVars(['B_DO_THIS' => 1, 'id' => 42]);
+        if ($controller1 instanceof CombatActionControllerInterface) {
+            $context->shouldReceive('setView')->with(ShowSpacecraft::VIEW_IDENTIFIER)->once();
+        }
+        $game->shouldNotReceive('getGameData');
 
         $game->shouldReceive('getGameRequest')
             ->withNoArgs()
@@ -181,7 +200,7 @@ class CallbackExecutionTest extends StuTestCase
             ->andReturn(1000000, 2000000);
 
         $this->controllerDiscovery->shouldReceive('getControllers')
-            ->with(ModuleEnum::ALLIANCE, false)
+            ->with(ModuleEnum::SHIP, false)
             ->once()
             ->andReturn([
                 'B_DO_THIS' => $controller1,
@@ -198,19 +217,38 @@ class CallbackExecutionTest extends StuTestCase
             ->once()
             ->andReturn($context);
 
-        $this->subject->execute(ModuleEnum::ALLIANCE, $game);
+        $this->subject->execute(ModuleEnum::SHIP, $game);
     }
 
-    public function testExecuteExpectHandleIfAccess(): void
+    #[DataProvider('controllerTypes')]
+    public function testExecuteExpectHandleIfAccess(string $controllerType): void
     {
         $game = $this->mock(GameControllerInterface::class);
         $context = $this->mock(ActionControllerContext::class);
         $info = $this->mock(InformationWrapper::class);
         $gameRequest = $this->mock(GameRequest::class);
-        $controller1 = $this->mock(ActionControllerInterface::class);
+        $controller1 = $this->mock($controllerType);
         $controller2 = $this->mock(ActionControllerInterface::class);
+        $isCombat = $controller1 instanceof CombatActionControllerInterface;
+        $gameData = new GameData();
 
-        request::setMockVars(['B_DO_THIS' => 1]);
+        request::setMockVars(['B_DO_THIS' => 1, 'id' => 42]);
+        if ($isCombat) {
+            $spacecrafts = $this->mock(SpacecraftRepositoryInterface::class);
+            $spacecrafts->shouldNotReceive('find');
+            $this->subject = new CallbackExecution(
+                $this->controllerDiscovery,
+                $this->accessCheck,
+                $this->actionContextFactory,
+                $this->stuTime,
+                $this->entityManager,
+                new BorgAssimilationActionGuard($spacecrafts, $this->mock(CrewAssignmentRepositoryInterface::class))
+            );
+            $game->shouldNotReceive('hasUser');
+            $game->shouldReceive('getGameData')->once()->andReturn($gameData);
+        } else {
+            $game->shouldNotReceive('getGameData');
+        }
 
         $game->shouldReceive('getGameRequest')
             ->withNoArgs()
@@ -236,7 +274,7 @@ class CallbackExecutionTest extends StuTestCase
             ->andReturn(1000000, 2000000);
 
         $this->controllerDiscovery->shouldReceive('getControllers')
-            ->with(ModuleEnum::ALLIANCE, false)
+            ->with(ModuleEnum::SHIP, false)
             ->once()
             ->andReturn([
                 'B_DO_THIS' => $controller1,
@@ -257,7 +295,9 @@ class CallbackExecutionTest extends StuTestCase
             ->withNoArgs()
             ->once();
 
-        $this->subject->execute(ModuleEnum::ALLIANCE, $game);
+        $this->subject->execute(ModuleEnum::SHIP, $game);
+
+        self::assertSame($isCombat, $gameData->commitBeforeRendering);
     }
 
     public function testExecuteExpectNothingIfNoAccess(): void

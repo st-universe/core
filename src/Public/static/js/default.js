@@ -536,9 +536,14 @@ function switchInnerContent(view, title, params, page, stateUrl) {
 
 	switchUrl = url + "&switch=1";
 
-	new Ajax.Updater("innerContent", switchUrl, {
+	new Ajax.Request(switchUrl, {
 		onComplete: function (response) {
 			isUpdateInProgress = false;
+
+			if (response.status === 204) {
+				return;
+			}
+			$("innerContent")?.update(response.responseText);
 
 			if (400 == response.status) {
 				window.location.href = "/index.php";
@@ -568,7 +573,6 @@ function switchInnerContent(view, title, params, page, stateUrl) {
 
 		},
 		method: "get",
-		evalScripts: true,
 	});
 }
 

@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Stu\Module\Ship\Action\AttackTrackedShip;
 
+use Override;
 use request;
 use Stu\Exception\SanityCheckException;
-use Stu\Module\Control\ActionControllerInterface;
+use Stu\Module\Control\CombatActionControllerInterface;
 use Stu\Module\Control\Component\Action\ActionControllerContext;
 use Stu\Module\Message\Lib\PrivateMessageFolderTypeEnum;
 use Stu\Module\Message\Lib\PrivateMessageSenderInterface;
@@ -19,7 +20,7 @@ use Stu\Module\Spacecraft\Lib\Battle\SpacecraftAttackCycleInterface;
 use Stu\Module\Spacecraft\Lib\Interaction\InteractionCheckerInterface;
 use Stu\Module\Spacecraft\View\ShowSpacecraft\ShowSpacecraft;
 
-final class AttackTrackedShip implements ActionControllerInterface
+final class AttackTrackedShip implements CombatActionControllerInterface
 {
     public const string ACTION_IDENTIFIER = 'B_ATTACK_TRACKED';
 
@@ -33,7 +34,7 @@ final class AttackTrackedShip implements ActionControllerInterface
         private BattlePartyFactoryInterface $battlePartyFactory
     ) {}
 
-    #[\Override]
+    #[Override]
     public function handle(ActionControllerContext $context): void
     {
         $userId = $context->getUser()->getId();
@@ -141,7 +142,7 @@ final class AttackTrackedShip implements ActionControllerInterface
         }
     }
 
-    #[\Override]
+    #[Override]
     public function performSessionCheck(): bool
     {
         return true;

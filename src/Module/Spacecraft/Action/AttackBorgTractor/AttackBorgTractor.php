@@ -9,12 +9,12 @@ use request;
 use Stu\Component\Borg\BorgTractorRescue;
 use Stu\Component\Game\ModuleEnum;
 use Stu\Lib\Information\InformationWrapper;
-use Stu\Module\Control\ActionControllerInterface;
+use Stu\Module\Control\CombatActionControllerInterface;
 use Stu\Module\Control\Component\Action\ActionControllerContext;
 use Stu\Module\Ship\Lib\ShipLoaderInterface;
 use Stu\Module\Spacecraft\View\ShowSpacecraft\ShowSpacecraft;
 
-final class AttackBorgTractor implements ActionControllerInterface
+final class AttackBorgTractor implements CombatActionControllerInterface
 {
     public const string ACTION_IDENTIFIER = 'B_ATTACK_BORG_TRACTOR';
 

@@ -12,8 +12,10 @@ use Stu\Exception\SessionInvalidException;
 use Stu\Lib\Session\AdminImpersonationInterface;
 use Stu\Lib\UuidGeneratorInterface;
 use Stu\Module\Control\GameControllerInterface;
+use Stu\Module\Control\GameData;
 use Stu\Module\Control\GameSessionInitializerInterface;
 use Stu\Orm\Entity\GameRequest;
+use Stu\Orm\Entity\GameTurn;
 use Stu\Orm\Entity\User;
 use Stu\Orm\Repository\GameRequestRepositoryInterface;
 use Stu\Orm\Repository\GameTurnRepositoryInterface;
@@ -32,7 +34,7 @@ class GameRequestRunnerTest extends StuTestCase
         $user = $this->mock(User::class);
         $gameRequestSaver = $this->mock(GameRequestSaverInterface::class);
         $gameTurnRepository = $this->mock(GameTurnRepositoryInterface::class);
-        $gameTurn = $this->mock(\Stu\Orm\Entity\GameTurn::class);
+        $gameTurn = $this->mock(GameTurn::class);
 
         $sessionStarter->shouldReceive('start')
             ->withNoArgs()
@@ -124,6 +126,7 @@ class GameRequestRunnerTest extends StuTestCase
             ->with($gameRequest, true)
             ->once();
         $gameController->shouldNotReceive('main');
+        $gameController->shouldReceive('getGameData')->once()->andReturn(new GameData());
 
         $runner = new GameRequestRunner(
             $gameController,

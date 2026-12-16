@@ -17,6 +17,9 @@ final class GameData
 
     public string $pagetitle = '';
     public string $macro = '';
+    public bool $commitBeforeRendering = false;
+    public bool $combatCommitted = false;
+    public ?string $pendingCombatHtml = null;
 
     /** @var array<int, mixed> $viewContext */
     public array $viewContext = [];

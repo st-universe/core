@@ -49,12 +49,14 @@ class BuildShipTest extends StuTestCase
     public static function npcGiftBuildplans(): iterable
     {
         yield 'exhausted' => [0, 'npc-signature'];
+        yield 'negative count' => [-1, 'npc-signature'];
         yield 'buildable' => [1, 'npc-signature'];
+        yield 'unlimited' => [null, 'npc-signature'];
         yield 'modified' => [1, 'modified-signature'];
     }
 
     #[DataProvider('npcGiftBuildplans')]
-    public function testHandleUsesNpcGiftCrewForSignature(int $remainingCount, string $submittedSignature): void
+    public function testHandleUsesNpcGiftCrewForSignature(?int $remainingCount, string $submittedSignature): void
     {
         $userId = 123;
         $colonyId = 456;
@@ -95,7 +97,8 @@ class BuildShipTest extends StuTestCase
         $moduleLevels = $this->mock(ShipRumpModuleLevel::class);
         $module = $this->mock(Module::class);
         $module->shouldReceive('getId')->andReturn($moduleId);
-        $plan = $this->mock(SpacecraftBuildplan::class);
+        $plan = Mockery::mock(SpacecraftBuildplan::class)->makePartial();
+        $plan->setCount($remainingCount);
         $plan->shouldReceive('getModuleImprovementSteps')->with($module)->andReturn(0);
         $informationWrapper = new InformationWrapper();
 
@@ -215,7 +218,7 @@ class BuildShipTest extends StuTestCase
             ->andReturn('npc-signature');
 
         $queue = new ColonyShipQueue();
-        if ($remainingCount > 0 && $submittedSignature === 'npc-signature') {
+        if (($remainingCount === null || $remainingCount > 0) && $submittedSignature === 'npc-signature') {
             $commodity = new Commodity();
             $module->shouldReceive('getCommodityId')->andReturn($moduleId);
             $module->shouldReceive('getCommodity')->andReturn($commodity);
@@ -232,7 +235,11 @@ class BuildShipTest extends StuTestCase
             $context->shouldReceive('setView')->with(ShowColony::VIEW_IDENTIFIER)->once();
             $plan->shouldReceive('getName')->andReturn('NPC-Geschenk');
             $plan->shouldReceive('getBuildtime')->andReturn(24000);
-            $plan->shouldReceive('setCount')->with(0)->once();
+            if ($remainingCount === null) {
+                $plan->shouldNotReceive('setCount');
+            } else {
+                $plan->shouldReceive('setCount')->with($remainingCount - 1)->once()->passthru();
+            }
             $rump->shouldReceive('getName')->andReturn('Sovereign');
             $colonyShipQueueRepository->shouldReceive('prototype')->once()->andReturn($queue);
             $changeable->shouldReceive('lowerEps')->with(10)->once();
@@ -242,10 +249,6 @@ class BuildShipTest extends StuTestCase
             $storageManager->shouldNotReceive('removeStorage');
             $colonyShipQueueRepository->shouldNotReceive('save');
         }
-        $plan->shouldReceive('getCount')
-            ->withNoArgs()
-            ->andReturn($remainingCount);
-
         $buildplanSignatureCreation->shouldReceive('createSignature')
             ->with(
                 Mockery::on(fn (array $modules): bool => $modules[$moduleId] === $module),
@@ -275,11 +278,15 @@ class BuildShipTest extends StuTestCase
 
         if ($submittedSignature !== 'npc-signature') {
             self::assertSame(['Du kannst diesen Bauplan nicht ändern'], $informationWrapper->getInformations());
-        } elseif ($remainingCount === 0) {
+        } elseif ($remainingCount !== null && $remainingCount <= 0) {
             self::assertSame(['Dieser Bauplan ist nicht mehr baubar'], $informationWrapper->getInformations());
         } else {
             self::assertSame($plan, $queue->getSpacecraftBuildplan());
             self::assertSame(24000, $queue->getBuildtime());
         }
+        self::assertSame(
+            $remainingCount !== null && $remainingCount > 0 && $submittedSignature === 'npc-signature' ? $remainingCount - 1 : $remainingCount,
+            $plan->getCount()
+        );
     }
 }
