@@ -13,12 +13,13 @@ function assetUrl(value) {
     } catch {
         return value;
     }
-    const hash = window.STU_ASSET_VERSIONS?.[key];
+    const override = window.STU_ASSET_OVERRIDES?.[key];
+    const hash = override?.[1] ?? window.STU_ASSET_VERSIONS?.[key];
     if (!hash) {
         return value;
     }
     const parameters = (queryIndex < 0 ? [] : withoutFragment.slice(queryIndex + 1).split("&"))
         .filter(parameter => parameter && parameter.split("=", 1)[0] !== "v");
     parameters.push("v=" + hash);
-    return path + "?" + parameters.join("&") + fragment;
+    return (override?.[0] ?? path) + "?" + parameters.join("&") + fragment;
 }

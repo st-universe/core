@@ -7,6 +7,7 @@ namespace Stu\Module\Admin\View\Scripts;
 use Override;
 use Stu\Component\Game\GameStateEnum;
 use Stu\Component\Map\MapEnum;
+use Stu\Extension\ExtensionHooks;
 use Stu\Module\Control\Component\View\ViewControllerContext;
 use Stu\Module\Control\GameStateInterface;
 use Stu\Module\Control\ViewControllerInterface;
@@ -20,7 +21,8 @@ final class ShowScripts implements ViewControllerInterface
     public function __construct(
         private readonly GameStateInterface $gameState,
         private readonly PirateSetupRepositoryInterface $pirateSetupRepository,
-        private readonly BorgSphereRepositoryInterface $borgSphereRepository
+        private readonly BorgSphereRepositoryInterface $borgSphereRepository,
+        private readonly ExtensionHooks $extensions
     ) {}
 
     #[Override]
@@ -30,6 +32,7 @@ final class ShowScripts implements ViewControllerInterface
         $game->appendNavigationPart('/admin/?SHOW_SCRIPTS=1', _('Scripts'));
         $game->setPageTitle(_('Scripts'));
 
+        $this->extensions->view('admin.scripts', $game);
         $game->setTemplateVar('DEFAULT_LAYER', MapEnum::DEFAULT_LAYER);
         $game->setTemplateVar('PIRATE_SETUPS', $this->pirateSetupRepository->getAllOrderedByName());
         $game->setTemplateVar('CURRENT_GAME_STATE', $this->gameState->getGameState());

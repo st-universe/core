@@ -6,6 +6,7 @@ namespace Stu\Component\Asset;
 
 use RuntimeException;
 use stdClass;
+use Stu\Extension\ExtensionAssetMap;
 
 final class AssetVersioning implements AssetVersioningInterface
 {
@@ -14,8 +15,11 @@ final class AssetVersioning implements AssetVersioningInterface
 
     private readonly string $assetsPath;
 
-    public function __construct(private readonly string $webroot, ?string $assetsPath = null)
-    {
+    public function __construct(
+        private readonly string $webroot,
+        ?string $assetsPath = null,
+        private readonly ?ExtensionAssetMap $extensions = null
+    ) {
         $this->assetsPath = $assetsPath ?? $webroot . '/assets';
     }
 
@@ -45,7 +49,7 @@ final class AssetVersioning implements AssetVersioningInterface
             return $html;
         }
 
-        $scripts = '';
+        $scripts = $this->extensions?->clientScript() ?? '';
         $script = $manifest instanceof stdClass ? ($manifest->script ?? null) : null;
         if (is_string($script) && preg_match('~^generated/asset-versions/[a-f0-9]{20}\.js$~D', $script)) {
             $scripts .= '<script src="/assets/' . $script . '"></script>' . "\n";
@@ -61,8 +65,12 @@ final class AssetVersioning implements AssetVersioningInterface
             '~(?<![a-zA-Z0-9_./=?:\\\\-])/?assets/[a-zA-Z0-9_./%+\~\x80-\xff -]+\.(?:png|jpe?g|gif|svg|webp|avif|ico)(?:\?[^\s"\'<>`)]*)?(?:\#[^\s"\'<>`)]*)?(?![a-zA-Z0-9_./-])~i',
             function (array $match): string {
                 $path = substr($match[0], 0, strcspn($match[0], '?#'));
-                $key = preg_replace('~^/?assets/~', '', $path) ?? $path;
-                $hash = $this->getHash(rawurldecode($key));
+                $key = rawurldecode(preg_replace('~^/?assets/~', '', $path) ?? $path);
+                $image = $this->extensions?->resolve($key);
+                if ($image !== null) {
+                    return $this->withVersion($image[0] . substr($match[0], strlen($path)), $image[1]);
+                }
+                $hash = $this->getHash($key);
                 if (!is_string($hash) || preg_match('/^[a-f0-9]{20}$/D', $hash) !== 1) {
                     return $match[0];
                 }

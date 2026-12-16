@@ -2085,7 +2085,7 @@ window.assetUrl ??= (url) => url;
 		return (
 			"<div class=\"adminLiveMapTooltipItem\">" +
 			"<img src=\"" +
-			escapeHtml(item.rumpImage) +
+			escapeHtml(assetUrl(item.rumpImage)) +
 			"\" alt=\"\" />" +
 			"<span>" +
 			(nameHtml || escapeHtml(item.nameText || item.name || item.shipNameText || item.shipName)) +
@@ -2105,7 +2105,7 @@ window.assetUrl ??= (url) => url;
 		return (
 			"<div class=\"adminLiveMapTooltipItem\">" +
 			"<img src=\"" +
-			escapeHtml(item.rumpImage) +
+			escapeHtml(assetUrl(item.rumpImage)) +
 			"\" alt=\"\" />" +
 			"<span>" +
 			(item.shipNameHtml || escapeHtml(item.shipNameText || item.shipName)) +
@@ -2276,7 +2276,7 @@ window.assetUrl ??= (url) => url;
 				escapeHtml(data.shipId) +
 				"\">" +
 				"<img src=\"" +
-				escapeHtml(data.image) +
+				escapeHtml(assetUrl(data.image)) +
 				"\" alt=\"\" />" +
 				"<span class=\"adminLiveMapEntityText\"><span class=\"adminLiveMapEntityName\">" +
 				data.nameHtml +

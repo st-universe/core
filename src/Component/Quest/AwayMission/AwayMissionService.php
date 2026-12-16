@@ -195,7 +195,7 @@ final class AwayMissionService
         return strtr($text, $variables);
     }
 
-    private function getCrewLabel(CrewAssignment $assignment): string
+    public function getCrewLabel(CrewAssignment $assignment): string
     {
         $crew = $assignment->getCrew();
 

@@ -19,6 +19,14 @@ test('external and unknown URLs are untouched', () => {
     }
 });
 
+test('active extension graphics override the regular image and preserve other parameters', () => {
+    context.window.STU_ASSET_OVERRIDES = { 'buttons/test.png': ['/static/extensions/demo/a.png', 'abcdef1234567890'] };
+    const url = context.assetUrl('/assets/buttons/test.png?size=2&v=old#icon');
+    assert.equal(url, '/static/extensions/demo/a.png?size=2&v=abcdef1234567890#icon');
+    assert.equal(context.assetUrl(url), url);
+    delete context.window.STU_ASSET_OVERRIDES;
+});
+
 test('missing manifest falls back to original URLs', () => {
     delete context.window.STU_ASSET_VERSIONS;
     assert.equal(context.assetUrl('/assets/buttons/test.png'), '/assets/buttons/test.png');

@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace Stu\Module\Admin\View\Scripts;
 
 use Mockery\MockInterface;
+use Noodlehaus\Config;
 use Override;
+use Psr\Container\ContainerInterface;
 use Stu\Component\Game\GameStateEnum;
 use Stu\Component\Map\MapEnum;
+use Stu\Extension\ExtensionHooks;
+use Stu\Extension\ExtensionRegistry;
 use Stu\Module\Control\Component\View\ViewControllerContext;
 use Stu\Module\Control\GameStateInterface;
 use Stu\Orm\Repository\BorgSphereRepositoryInterface;
@@ -36,7 +40,8 @@ class ShowScriptsTest extends StuTestCase
         $this->subject = new ShowScripts(
             $this->gameState,
             $this->pirateSetupRepository,
-            $this->borgSphereRepository
+            $this->borgSphereRepository,
+            new ExtensionHooks(new ExtensionRegistry(new Config([]), '/missing'), $this->mock(ContainerInterface::class))
         );
     }
 

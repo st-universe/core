@@ -47,7 +47,7 @@ final class MaindeskProvider implements ViewComponentProviderInterface
         private readonly CrewCountRetrieverInterface $crewCountRetriever,
         private readonly NPCQuestRepositoryInterface $npcQuestRepository,
         private readonly NPCQuestUserRepositoryInterface $npcQuestUserRepository,
-        private readonly BorgDataNodeProgressProvider $borgDataNodeProgressProvider
+        private readonly ViewComponentProviderInterface $eventProgress
     ) {}
 
     #[\Override]
@@ -156,7 +156,7 @@ final class MaindeskProvider implements ViewComponentProviderInterface
     private function setEventInformation(ViewControllerContext $game): void
     {
         $this->setActiveQuests($game);
-        $this->borgDataNodeProgressProvider->setTemplateVariables($game);
+        $this->eventProgress->setTemplateVariables($game);
     }
 
     private function setPotentialEmergencies(ViewControllerContext $game): void

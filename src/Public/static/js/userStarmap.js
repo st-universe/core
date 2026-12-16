@@ -1,3 +1,4 @@
+window.assetUrl ??= (url) => url;
 (function () {
 	"use strict";
 
@@ -486,7 +487,7 @@
 			allianceNameHtml: spacecraft.allianceNameHtml || null,
 			rumpId: Number(spacecraft.rumpId),
 			rumpName: spacecraft.rumpName || "",
-			rumpImage: spacecraft.rumpImage || "",
+			rumpImage: assetUrl(spacecraft.rumpImage || ""),
 			x: Number(spacecraft.x),
 			y: Number(spacecraft.y),
 			inSystem: Boolean(spacecraft.inSystem),

@@ -36,7 +36,7 @@ final class AllianceDataToGraphAttributeConverter implements AllianceDataToGraph
         $faction = $alliance->getFaction();
 
         if ($faction !== null) {
-            return FactionEnum::from($faction->getId())->getColorCode();
+            return FactionEnum::tryFrom($faction->getId())?->getColorCode() ?? $faction->getDarkerColor();
         }
 
         $rgbCode = $alliance->getRgbCode();

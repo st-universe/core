@@ -42,6 +42,11 @@ class ConfigFileSetup
         $extensions = getenv('STU_EXTENSIONS');
         if ($extensions !== false && $extensions !== '') {
             $config->set('extensions', json_decode($extensions, true, 512, JSON_THROW_ON_ERROR));
+        } elseif (getenv('STU_CORE_ONLY') === '1') {
+            $config->set('extensions', array_map(
+                static fn (array $settings): array => ['enabled' => false] + $settings,
+                $config->get('extensions', [])
+            ));
         }
         return $config;
     }

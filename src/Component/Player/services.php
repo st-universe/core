@@ -60,6 +60,7 @@ use Stu\Component\Quest\AwayMission\AwayMissionDeletionHandler;
 use Stu\Component\Research\SpecialResearchDeletionHandler;
 
 use function DI\autowire;
+use function DI\get;
 
 return [
     ColonyLimitCalculatorInterface::class => autowire(ColonyLimitCalculator::class),
@@ -67,34 +68,35 @@ return [
     RequestDeletionConfirmationInterface::class => autowire(RequestDeletionConfirmation::class),
     PlayerDeletionInterface::class => autowire(PlayerDeletion::class)->constructorParameter(
         'deletionHandlers',
-        [
-            autowire(BorgSphereDeletionHandler::class),
-            autowire(PirateWrathDeletionHandler::class),
-            autowire(UserRelationDeletionHandler::class),
-            autowire(ContactDeletionHandler::class),
-            autowire(AllianceDeletionHandler::class),
-            autowire(AwayMissionDeletionHandler::class),
-            autowire(SpecialResearchDeletionHandler::class),
-            autowire(ColonyDeletionHandler::class),
-            autowire(PrivateMessageDeletionHandler::class),
-            autowire(KnPostDeletionHandler::class),
-            autowire(RpgPlotDeletionHandler::class),
-            autowire(TradepostDeletionHandler::class),
-            autowire(OrionAuctionDeletionHandler::class),
-            autowire(CrewDeletionHandler::class),
-            autowire(ForeignCrewDumpingHandler::class),
-            autowire(ShipTakeoverHandler::class),
-            autowire(SpacecraftDeletionHandler::class),
-            autowire(AstronomicalEntryDeletionHandler::class),
-            autowire(FleetDeletionHandler::class),
-            autowire(SpacecraftBuildplanDeletionHandler::class),
-            autowire(RefererDeletionHandler::class),
-            autowire(DockingPrivilegeDeletionHandler::class),
-            autowire(UserMapDeletionHandler::class),
-            autowire(UserCrewRankDeletionHandler::class),
-            autowire(UserDeletionHandler::class)
-        ]
+        get('PLAYER_DELETION_HANDLERS')
     ),
+    'PLAYER_DELETION_HANDLERS' => [
+        autowire(BorgSphereDeletionHandler::class),
+        autowire(PirateWrathDeletionHandler::class),
+        autowire(UserRelationDeletionHandler::class),
+        autowire(ContactDeletionHandler::class),
+        autowire(AllianceDeletionHandler::class),
+        autowire(AwayMissionDeletionHandler::class),
+        autowire(SpecialResearchDeletionHandler::class),
+        autowire(ColonyDeletionHandler::class),
+        autowire(PrivateMessageDeletionHandler::class),
+        autowire(KnPostDeletionHandler::class),
+        autowire(RpgPlotDeletionHandler::class),
+        autowire(TradepostDeletionHandler::class),
+        autowire(OrionAuctionDeletionHandler::class),
+        autowire(CrewDeletionHandler::class),
+        autowire(ForeignCrewDumpingHandler::class),
+        autowire(ShipTakeoverHandler::class),
+        autowire(SpacecraftDeletionHandler::class),
+        autowire(AstronomicalEntryDeletionHandler::class),
+        autowire(FleetDeletionHandler::class),
+        autowire(SpacecraftBuildplanDeletionHandler::class),
+        autowire(RefererDeletionHandler::class),
+        autowire(DockingPrivilegeDeletionHandler::class),
+        autowire(UserMapDeletionHandler::class),
+        autowire(UserCrewRankDeletionHandler::class),
+        autowire(UserDeletionHandler::class)
+    ],
     LocalPlayerCreator::class => autowire(),
     PlayerCreatorInterface::class => autowire(PlayerCreator::class),
     PlayerDefaultsCreatorInterface::class => autowire(PlayerDefaultsCreator::class),

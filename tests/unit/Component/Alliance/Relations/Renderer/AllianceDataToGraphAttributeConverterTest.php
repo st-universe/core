@@ -82,6 +82,17 @@ class AllianceDataToGraphAttributeConverterTest extends StuTestCase
         );
     }
 
+    public function testGetFrameColorUsesStoredColorForAdditionalFaction(): void
+    {
+        $alliance = $this->mock(Alliance::class);
+        $faction = $this->mock(Faction::class);
+        $alliance->shouldReceive('getFaction')->once()->andReturn($faction);
+        $faction->shouldReceive('getId')->once()->andReturn(9876);
+        $faction->shouldReceive('getDarkerColor')->once()->andReturn('#123456');
+
+        self::assertSame('#123456', $this->subject->getFrameColor($alliance));
+    }
+
     public function testGetFrameColorReturnsRgbCodeIfSet(): void
     {
         $alliance = $this->mock(Alliance::class);

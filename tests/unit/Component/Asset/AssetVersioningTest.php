@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace Stu\Component\Asset;
 
 use FilesystemIterator;
+use Noodlehaus\Config;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
+use Stu\Extension\ExtensionAssetMap;
+use Stu\Extension\ExtensionAssetPublisher;
+use Stu\Extension\ExtensionRegistry;
 use Stu\Module\Twig\TwigPage;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
@@ -123,6 +127,49 @@ final class AssetVersioningTest extends TestCase
         rename($this->directory . '/assets', $this->directory . '/external-assets');
         $subject = new AssetVersioning($this->directory, $this->directory . '/external-assets');
         self::assertStringContainsString('v=1234567890abcdef1234', $subject->rewrite('<img src="/assets/buttons/test.png">'));
+    }
+
+    public function testOptionalGraphicsAreResolvedAndUnpublishedWithTheirExtension(): void
+    {
+        $module = $this->directory . '/demo';
+        mkdir($module);
+        file_put_contents($module . '/logo.png', 'logo');
+        file_put_contents($module . '/portrait.png', 'portrait');
+        file_put_contents($module . '/module.php', '<?php return ' . var_export([
+            'id' => 'demo',
+            'apiVersion' => ExtensionRegistry::API_VERSION,
+            'assets' => ['a.png' => 'logo.png', 'b.png' => 'portrait.png'],
+            'assetOverrides' => [
+                'buttons/test.png' => ['name' => 'a.png', 'dynamic' => true],
+                'crew/1.png' => ['name' => 'b.png']
+            ]
+        ], true) . ';');
+        $config = new Config([]);
+        $config->set('extensions', ['demo' => ['path' => 'demo', 'enabled' => true]]);
+        $registry = new ExtensionRegistry($config, $this->directory);
+        $publisher = new ExtensionAssetPublisher($this->directory);
+        self::assertSame(['demo/a.png', 'demo/b.png'], $publisher->publish($registry));
+        $subject = new AssetVersioning($this->directory, null, new ExtensionAssetMap($registry));
+        $page = $subject->rewrite('<head></head><img src="/assets/buttons/test.png?size=2&amp;v=old#logo"><img src="assets/crew/1.png">');
+        $version = substr(hash('sha256', 'logo'), 0, 16);
+        self::assertStringContainsString('"buttons/test.png":["/static/extensions/demo/a.png","' . $version . '"]', $page);
+        self::assertStringNotContainsString('crew/1.png', $page);
+        self::assertStringContainsString('src="/static/extensions/demo/a.png?size=2&amp;v=' . $version . '#logo"', $page);
+        self::assertStringContainsString('src="/static/extensions/demo/b.png?v=', $page);
+        $directory = $this->directory . '/src/Public/static/extensions/demo';
+        self::assertFileEquals($module . '/logo.png', $directory . '/a.png');
+        file_put_contents($directory . '/b.png', 'custom');
+        file_put_contents($directory . '/other.png', 'unrelated');
+
+        $config->set('extensions', ['demo' => ['path' => 'demo', 'enabled' => false]]);
+        $registry = new ExtensionRegistry($config, $this->directory);
+        self::assertSame([], $publisher->publish($registry));
+        self::assertFileDoesNotExist($directory . '/a.png');
+        self::assertSame('custom', file_get_contents($directory . '/b.png'));
+        self::assertSame('unrelated', file_get_contents($directory . '/other.png'));
+        $subject = new AssetVersioning($this->directory, null, new ExtensionAssetMap($registry));
+        $html = '<head></head><img src="/assets/buttons/test.png"><img src="/assets/crew/1.png">';
+        self::assertSame($this->subject->rewrite($html), $subject->rewrite($html));
     }
 
     private function writeManifest(string $hash): void

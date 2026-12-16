@@ -24,6 +24,7 @@ use Stu\Module\Game\Lib\GameSetupInterface;
 use Stu\Module\Game\Lib\GameTurnProvider;
 use Stu\Module\Game\Lib\GameTurnProviderInterface;
 use Stu\Module\Game\Lib\View\Provider\AllianceProvider;
+use Stu\Module\Game\Lib\View\Provider\BorgDataNodeProgressProvider;
 use Stu\Module\Game\Lib\View\Provider\ColonyListProvider;
 use Stu\Module\Game\Lib\View\Provider\CommunicationProvider;
 use Stu\Module\Game\Lib\View\Provider\DatabaseProvider;
@@ -57,10 +58,13 @@ return [
     GameTurnProviderInterface::class => autowire(GameTurnProvider::class),
     ClassicStyleProvider::class => autowire(ClassicStyleProvider::class),
     MessengerStyleProvider::class => autowire(MessengerStyleProvider::class),
+    'MAINDESK_EVENT_PROGRESS' => autowire(BorgDataNodeProgressProvider::class),
+    MaindeskProvider::class => autowire()
+        ->constructorParameter('eventProgress', get('MAINDESK_EVENT_PROGRESS')),
     ViewComponentLoaderInterface::class => autowire(ViewComponentLoader::class)->constructorParameter(
         'viewComponentProviders',
         [
-            ModuleEnum::MAINDESK->value => autowire(MaindeskProvider::class),
+            ModuleEnum::MAINDESK->value => get(MaindeskProvider::class),
             ModuleEnum::COLONY->value => autowire(ColonyListProvider::class),
             ModuleEnum::SHIP->value => autowire(ShipListProvider::class)
                 ->constructorParameter('extensions', get(ExtensionHooks::class)),

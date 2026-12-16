@@ -43,6 +43,7 @@
     <bootstrap class="Stu\TestTimingExtension" />
   </extensions>
   <php>
+    <env name="STU_CORE_ONLY" value="1" />
     <server name="APP_ENV" value="testing" />
   </php>
 </phpunit>

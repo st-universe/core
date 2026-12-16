@@ -59,6 +59,14 @@ class WormholeEntry
         $this->restrictions = new ArrayCollection();
     }
 
+    public static function connect(Map $map, StarSystemMap $destination): self
+    {
+        $entry = new self();
+        $entry->map = $map;
+        $entry->starSystem = $destination->getSystem();
+        $entry->systemMap = $destination;
+        return $entry;
+    }
 
     public function getId(): int
     {

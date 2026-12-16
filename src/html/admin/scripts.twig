@@ -125,6 +125,9 @@
     </div>
     <br />
 {% endif %}
+{% for template in EXTENSIONS.templates('admin.scripts') %}
+    {% include template %}
+{% endfor %}
     <div class="divhead">Crew</div>
     <div class="divbody">
         <div>

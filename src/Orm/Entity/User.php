@@ -40,8 +40,8 @@ class User
     #[Column(type: 'integer', nullable: true)]
     private ?int $allys_id = null;
 
-    #[Column(type: 'integer', enumType: FactionEnum::class)]
-    private FactionEnum $faction_id = FactionEnum::FACTION_FEDERATION;
+    #[Column(type: 'integer')]
+    private int $faction_id = FactionEnum::FACTION_FEDERATION->value;
 
     #[Column(type: 'smallint', enumType: UserStateEnum::class)]
     private UserStateEnum $state = UserStateEnum::NEW;

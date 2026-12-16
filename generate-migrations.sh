@@ -1,5 +1,7 @@
 #!/bin/bash
 
+export STU_CORE_ONLY=1
+
 rm -rf src/Migrations/Sqlite/*
 rm -rf inttest.sqlite
 

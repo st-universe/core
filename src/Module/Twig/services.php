@@ -9,6 +9,7 @@ use Stu\Component\Asset\AssetVersioning;
 use Stu\Component\Asset\AssetVersioningInterface;
 use Stu\Component\Borg\BorgAssimilationCapture;
 use Stu\Component\Borg\BorgAssimilationPresentation;
+use Stu\Extension\ExtensionAssetMap;
 use Stu\Extension\ExtensionRegistry;
 use Stu\Module\Config\StuConfigInterface;
 use Stu\Orm\Repository\BorgSphereRepositoryInterface;
@@ -21,7 +22,8 @@ use function DI\get;
 return [
     AssetVersioningInterface::class => static fn (ContainerInterface $c): AssetVersioningInterface => new AssetVersioning(
         $c->get(StuConfigInterface::class)->getGameSettings()->getWebroot(),
-        $c->get(StuConfigInterface::class)->getGameSettings()->getAssetsPath()
+        $c->get(StuConfigInterface::class)->getGameSettings()->getAssetsPath(),
+        $c->get(ExtensionAssetMap::class)
     ),
     Environment::class => function (ContainerInterface $c): Environment {
         $stuConfig = $c->get(StuConfigInterface::class);
