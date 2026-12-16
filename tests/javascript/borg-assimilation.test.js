@@ -6,8 +6,8 @@ import { JSDOM } from 'jsdom';
 const source = fs.readFileSync(new URL('../../src/Public/static/js/borgAssimilation.js', import.meta.url), 'utf8');
 const storageKey = 'stu:anniversary:25:borg';
 
-async function createInterface({ elapsed = 0, user = null, stored, blockedStorage = false, reduced = false, epoch = 0, theme = '', preparing = false, deferSkins = false, nativeAnimations = false, enabled = true, restarted = false, legacyPaused = false, markup = '<div class="navigation_item">Maindesk</div>' } = {}) {
-    const dom = new JSDOM(`<html><head><style>${theme}</style><script id="borg-assimilation-config" type="application/json">${JSON.stringify({ elapsed, epoch, duration: 150000, user, enabled, restarted, surface: user === null ? 'public' : 'game' })}</script></head><body>${markup}</body></html>`, {
+async function createInterface({ elapsed = 0, user = 101, surface, stored, blockedStorage = false, reduced = false, epoch = 0, theme = '', preparing = false, deferSkins = false, nativeAnimations = false, enabled = true, restarted = false, legacyPaused = false, markup = '<div class="navigation_item">Maindesk</div>' } = {}) {
+    const dom = new JSDOM(`<html><head><style>${theme}</style><script id="borg-assimilation-config" type="application/json">${JSON.stringify({ elapsed, epoch, duration: 150000, user, enabled, restarted, surface })}</script></head><body>${markup}</body></html>`, {
         url: 'https://stu.example/', runScripts: 'outside-only', pretendToBeVisual: true
     });
     const { window } = dom;
@@ -74,18 +74,30 @@ test('the original interface starts dormant and assimilates to a permanent final
     } finally { ui.close(); }
 });
 
+test('guests and legacy public pages cannot start assimilation', async () => {
+    for (const options of [{ user: null }, { surface: 'public' }]) {
+        const ui = await createInterface({ ...options, preparing: true, elapsed: 150000 });
+        try {
+            ui.advance(150000);
+            assert.equal(ui.window.stuBorgAssimilation, undefined);
+            assert.equal(ui.document.documentElement.hasAttribute('data-borg-preparing'), false);
+            assert.equal(ui.scheduledWork, 0);
+        } finally { ui.close(); }
+    }
+});
+
 test('a new document restores fractional progress before its first paint', async () => {
-    const ui = await createInterface({ elapsed: 30000, stored: { owner: 'guest', elapsed: 30520, savedAt: 999800 } });
+    const ui = await createInterface({ elapsed: 30000, stored: { owner: '101', elapsed: 30520, savedAt: 999800 } });
     try {
         assert.equal(ui.window.stuBorgAssimilation.getProgress(), 30720 / 150000);
         assert.equal(ui.document.documentElement.dataset.borgAssimilation, 'active');
     } finally { ui.close(); }
 });
 
-test('logging in adopts the guest timeline', async () => {
+test('logging in ignores a legacy guest timeline', async () => {
     const ui = await createInterface({ user: 101, elapsed: 30000, stored: { owner: 'guest', elapsed: 30750, savedAt: 1000000 } });
     try {
-        assert.equal(ui.window.stuBorgAssimilation.getProgress(), 30750 / 150000);
+        assert.equal(ui.window.stuBorgAssimilation.getProgress(), 30000 / 150000);
         assert.equal(JSON.parse(ui.window.sessionStorage.getItem(storageKey)).owner, '101');
     } finally { ui.close(); }
 });

@@ -42,23 +42,26 @@ final class BorgAssimilationTest extends StuTestCase
         parent::tearDown();
     }
 
-    public function testGuestStartsWithOriginalInterfaceAndContinuesAcrossPages(): void
+    public function testGuestNeverStartsAssimilationAndClearsLegacyProgress(): void
     {
-        $this->time->shouldReceive('time')->twice()->andReturn(1000, 1012);
+        $_SESSION[self::STORAGE_KEY] = 960;
+        $this->time->shouldNotReceive('time');
+        $this->storage->shouldNotReceive('getSessionValue');
 
         self::assertSame(0, $this->subject->getElapsedMilliseconds(null));
-        self::assertSame(12_000, $this->subject->getElapsedMilliseconds(null));
-        self::assertSame(1000, $_SESSION[self::STORAGE_KEY]);
+        self::assertSame(0, $this->subject->getElapsedMilliseconds(null));
+        self::assertSame(0, $this->subject->getStartedAt());
+        self::assertArrayNotHasKey(self::STORAGE_KEY, $_SESSION);
     }
 
-    public function testLoginPersistsGuestProgressInAccount(): void
+    public function testExistingAccountWithoutPreferencesStartsAtLoginAndIgnoresGuestProgress(): void
     {
         $_SESSION[self::STORAGE_KEY] = 960;
         $this->time->shouldReceive('time')->once()->andReturn(1000);
         $this->storage->shouldReceive('getSessionValue')->with(self::STORAGE_KEY)->once()->andReturn(false);
-        $this->storage->shouldReceive('storeSessionData')->with(self::STORAGE_KEY, 960, true)->once();
+        $this->storage->shouldReceive('storeSessionData')->with(self::STORAGE_KEY, 1000, true)->once();
 
-        self::assertSame(40_000, $this->subject->getElapsedMilliseconds(new User()));
+        self::assertSame(0, $this->subject->getElapsedMilliseconds(new User()));
         self::assertArrayNotHasKey(self::STORAGE_KEY, $_SESSION);
     }
 
@@ -71,15 +74,15 @@ final class BorgAssimilationTest extends StuTestCase
         self::assertSame(100_000, $this->subject->getElapsedMilliseconds(new User()));
     }
 
-    public function testFurtherAdvancedGuestProgressAlsoUpdatesAnExistingAccount(): void
+    public function testFurtherAdvancedGuestProgressDoesNotChangeAnExistingAccount(): void
     {
         $_SESSION[self::STORAGE_KEY] = 920;
         $this->time->shouldReceive('time')->once()->andReturn(1000);
         $this->storage->shouldReceive('getSessionValue')->with(self::STORAGE_KEY)->once()->andReturn(980);
-        $this->storage->shouldReceive('deleteSessionData')->with(self::STORAGE_KEY)->once();
-        $this->storage->shouldReceive('storeSessionData')->with(self::STORAGE_KEY, 920, true)->once();
+        $this->storage->shouldNotReceive('deleteSessionData');
+        $this->storage->shouldNotReceive('storeSessionData');
 
-        self::assertSame(80_000, $this->subject->getElapsedMilliseconds(new User()));
+        self::assertSame(20_000, $this->subject->getElapsedMilliseconds(new User()));
     }
 
     public function testGuestCannotResetAnAssimilatedAccount(): void
@@ -92,7 +95,7 @@ final class BorgAssimilationTest extends StuTestCase
         self::assertSame(BorgAssimilation::DURATION_MILLISECONDS, $this->subject->getElapsedMilliseconds(new User()));
     }
 
-    public function testNewAccountStartsIndependentlyAfterPreviousAccountConsumedGuestState(): void
+    public function testSwitchingBetweenEnabledAccountsKeepsTimelinesSeparate(): void
     {
         $this->time->shouldReceive('time')->twice()->andReturn(1000, 1010);
         $this->storage->shouldReceive('getSessionValue')->with(self::STORAGE_KEY)->twice()->andReturn(700, false);
@@ -112,24 +115,16 @@ final class BorgAssimilationTest extends StuTestCase
         self::assertSame(0, $this->subject->getElapsedMilliseconds(new User()));
     }
 
-    public function testInvalidGuestStateCannotProduceNegativeProgress(): void
-    {
-        $_SESSION[self::STORAGE_KEY] = ['invalid'];
-        $this->time->shouldReceive('time')->once()->andReturn(1000);
-
-        self::assertSame(0, $this->subject->getElapsedMilliseconds(null));
-    }
-
-    public function testRestartReplacesGuestTimeline(): void
+    public function testRestartCannotStartAssimilationForGuests(): void
     {
         $_SESSION[self::STORAGE_KEY] = 700;
-        $this->time->shouldReceive('time')->twice()->andReturn(1000);
+        $this->time->shouldNotReceive('time');
 
         $this->subject->restart(null);
 
-        self::assertSame(1000, $_SESSION[self::STORAGE_KEY]);
+        self::assertArrayNotHasKey(self::STORAGE_KEY, $_SESSION);
         self::assertSame(0, $this->subject->getElapsedMilliseconds(null));
-        self::assertSame(1000, $this->subject->getStartedAt());
+        self::assertSame(0, $this->subject->getStartedAt());
     }
 
     public function testRestartReplacesAccountTimelineAndClearsOldGuestProgress(): void
@@ -160,11 +155,11 @@ final class BorgAssimilationTest extends StuTestCase
         self::assertArrayNotHasKey(self::STORAGE_KEY, $_SESSION);
     }
 
-    public function testGuestIsAlwaysEnabledWithoutReadingAccountPreferences(): void
+    public function testGuestIsDisabledWithoutReadingAccountPreferences(): void
     {
         $this->storage->shouldNotReceive('getSessionValue');
 
-        self::assertTrue($this->subject->isEnabled(null));
+        self::assertFalse($this->subject->isEnabled(null));
     }
 
     public function testDeassimilationPersistsOptOutAndRemovesGuestAndAccountTimelines(): void

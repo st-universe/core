@@ -11,9 +11,9 @@ use Stu\Orm\Entity\User;
 final class BorgAssimilation
 {
     public const int DURATION_MILLISECONDS = 150_000;
+    public const string DISABLED_KEY = 'anniversary_25_borg_disabled';
 
     private const string STORAGE_KEY = 'anniversary_25_borg_started_at';
-    private const string DISABLED_KEY = 'anniversary_25_borg_disabled';
 
     private int $startedAt = 0;
 
@@ -24,28 +24,16 @@ final class BorgAssimilation
 
     public function getElapsedMilliseconds(?User $user): int
     {
+        unset($_SESSION[self::STORAGE_KEY]);
         if (!$this->isEnabled($user)) {
-            unset($_SESSION[self::STORAGE_KEY]);
             $this->startedAt = 0;
             return 0;
         }
 
         $now = $this->stuTime->time();
-        $guestStart = $_SESSION[self::STORAGE_KEY] ?? $now;
-        if (!is_int($guestStart) || $guestStart < 0 || $guestStart > $now) {
-            $guestStart = $now;
-        }
+        $this->startedAt = $this->getAccountStartedAt($now);
 
-        if ($user === null) {
-            $_SESSION[self::STORAGE_KEY] = $guestStart;
-            $startedAt = $guestStart;
-        } else {
-            $startedAt = $this->getAccountStartedAt($guestStart, $now);
-        }
-
-        $this->startedAt = $startedAt;
-
-        return min(self::DURATION_MILLISECONDS, ($now - $startedAt) * 1000);
+        return min(self::DURATION_MILLISECONDS, ($now - $this->startedAt) * 1000);
     }
 
     public function getStartedAt(): int
@@ -55,7 +43,7 @@ final class BorgAssimilation
 
     public function isEnabled(?User $user): bool
     {
-        return $user === null || $this->sessionStorage->getSessionValue(self::DISABLED_KEY) !== true;
+        return $user !== null && $this->sessionStorage->getSessionValue(self::DISABLED_KEY) !== true;
     }
 
     public function deassimilate(User $user): void
@@ -75,31 +63,28 @@ final class BorgAssimilation
 
     public function restart(?User $user): void
     {
-        $this->startedAt = $this->stuTime->time();
+        unset($_SESSION[self::STORAGE_KEY]);
         if ($user === null) {
-            $_SESSION[self::STORAGE_KEY] = $this->startedAt;
+            $this->startedAt = 0;
             return;
         }
 
-        unset($_SESSION[self::STORAGE_KEY]);
+        $this->startedAt = $this->stuTime->time();
         $this->sessionStorage->deleteSessionData(self::STORAGE_KEY);
         $this->sessionStorage->storeSessionData(self::STORAGE_KEY, $this->startedAt, true);
     }
 
-    private function getAccountStartedAt(int $guestStart, int $now): int
+    private function getAccountStartedAt(int $now): int
     {
         $storedStart = $this->sessionStorage->getSessionValue(self::STORAGE_KEY);
-        $startedAt = is_int($storedStart) && $storedStart >= 0 && $storedStart <= $now
-            ? min($storedStart, $guestStart)
-            : $guestStart;
-        if ($storedStart !== $startedAt) {
-            if ($storedStart !== false) {
-                $this->sessionStorage->deleteSessionData(self::STORAGE_KEY);
-            }
-            $this->sessionStorage->storeSessionData(self::STORAGE_KEY, $startedAt, true);
+        if (is_int($storedStart) && $storedStart >= 0 && $storedStart <= $now) {
+            return $storedStart;
         }
-        unset($_SESSION[self::STORAGE_KEY]);
+        if ($storedStart !== false) {
+            $this->sessionStorage->deleteSessionData(self::STORAGE_KEY);
+        }
+        $this->sessionStorage->storeSessionData(self::STORAGE_KEY, $now, true);
 
-        return $startedAt;
+        return $now;
     }
 }

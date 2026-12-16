@@ -82,6 +82,11 @@ class PlayerDefaultsCreatorTest extends StuTestCase
         $tutorialStep = $this->mock(TutorialStep::class);
         $userTutorial = $this->mock(UserTutorial::class);
 
+        $user->shouldReceive('setSessiondata')
+            ->with(serialize(['anniversary_25_borg_disabled' => true]))
+            ->once()
+            ->andReturnSelf();
+
         $defaultCategoryCount = count(array_filter(
             PrivateMessageFolderTypeEnum::cases(),
             fn (PrivateMessageFolderTypeEnum $case): bool => $case->isDefault()

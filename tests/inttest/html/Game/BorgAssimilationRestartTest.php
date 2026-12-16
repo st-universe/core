@@ -7,6 +7,7 @@ namespace Stu\Html\Game;
 use Doctrine\ORM\EntityManagerInterface;
 use request;
 use Stu\Component\Game\ModuleEnum;
+use Stu\Component\Player\Register\PlayerCreatorInterface;
 use Stu\Lib\Session\SessionStorageInterface;
 use Stu\Lib\Session\SessionStringFactory;
 use Stu\Module\Control\AccessCheckInterface;
@@ -25,6 +26,36 @@ use Stu\TwigTestCase;
 
 final class BorgAssimilationRestartTest extends TwigTestCase
 {
+    public function testNewPlayerStartsWithTheNormalThemeAndCanOptIn(): void
+    {
+        self::$isSchemaInitializationNeeded = true;
+        $container = $this->getContainer();
+        $player = $container->get(PlayerCreatorInterface::class)->createPlayer(
+            'NewPlayer',
+            'newplayer@example.org',
+            self::$testSession->getUser()->getFaction(),
+            'test-password'
+        );
+        $entityManager = $container->get(EntityManagerInterface::class);
+        $entityManager->flush();
+        $entityManager->refresh($player);
+        self::$testSession->setUser($player);
+
+        $html = $this->renderSettings();
+        self::assertStringContainsString('Reassimilieren', $html);
+        self::assertStringNotContainsString('/css/borgAssimilation.css', $html);
+        self::assertStringNotContainsString('/js/borgAssimilation.js', $html);
+
+        $assimilation = $container->get(BorgAssimilation::class);
+        $assimilation->reassimilate($player);
+        $entityManager->flush();
+        $entityManager->clear();
+        $container->get(SessionStorageInterface::class)->reset();
+        self::$testSession->setUser(null);
+        self::$testSession->setUserById($player->getId());
+        self::assertTrue($assimilation->isEnabled(self::$testSession->getUser()));
+    }
+
     public function testAccountCanDeassimilatePersistentlyAndReassimilateFromItsColourSettings(): void
     {
         $previousServer = $_SERVER;

@@ -5,7 +5,7 @@
     if (!configElement || window.stuBorgAssimilation) return;
 
     const config = JSON.parse(configElement.textContent);
-    if (config.enabled === false) {
+    if (!config.enabled || !config.user || config.surface === 'public') {
         try {
             const stored = JSON.parse(sessionStorage.getItem('stu:anniversary:25:borg'));
             if (stored && (stored.owner === String(config.user) || stored.owner === 'guest')) sessionStorage.removeItem('stu:anniversary:25:borg');
@@ -14,10 +14,9 @@
         return;
     }
     const root = document.documentElement;
-    root.dataset.borgSurface = config.surface === 'public' ? 'public' : 'game';
     const duration = Math.max(1000, Number(config.duration) || 150000);
     const storageKey = 'stu:anniversary:25:borg';
-    const owner = config.user === null ? 'guest' : String(config.user);
+    const owner = String(config.user);
     const clock = () => Date.now();
     const clamp = value => Math.min(1, Math.max(0, value));
     let elapsed = Math.min(duration, Math.max(0, Number(config.elapsed) || 0));
@@ -25,7 +24,7 @@
     try {
         const stored = JSON.parse(sessionStorage.getItem(storageKey));
         const sameTimeline = !config.epoch || !stored?.epoch || stored.epoch === config.epoch;
-        if (!config.restarted && stored && sameTimeline && (stored.owner === owner || (stored.owner === 'guest' && owner !== 'guest'))
+        if (!config.restarted && stored && sameTimeline && stored.owner === owner
             && Number.isFinite(stored.elapsed) && Number.isFinite(stored.savedAt)) {
             elapsed = Math.min(duration, Math.max(elapsed, stored.elapsed + Math.max(0, clock() - stored.savedAt)));
         }

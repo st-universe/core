@@ -6,6 +6,7 @@ namespace Stu\Component\Player\Register;
 
 use RuntimeException;
 use Stu\Component\Map\MapEnum;
+use Stu\Module\Game\Lib\BorgAssimilation;
 use Stu\Module\Message\Lib\PrivateMessageFolderTypeEnum;
 use Stu\Orm\Entity\User;
 use Stu\Orm\Repository\CrewRaceRepositoryInterface;
@@ -24,6 +25,7 @@ final class PlayerDefaultsCreator implements PlayerDefaultsCreatorInterface
     #[\Override]
     public function createDefault(User $user): void
     {
+        $user->setSessiondata(serialize([BorgAssimilation::DISABLED_KEY => true]));
         $this->createDefaultPmCategories($user);
         $this->createDefaultUserLayer($user);
         $this->createDefaultStartResearch($user);

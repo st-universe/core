@@ -13,7 +13,7 @@ use Stu\Orm\Repository\UserRepositoryInterface;
 
 final class BorgAssimilationPersistenceTest extends IntegrationTestCase
 {
-    public function testGuestProgressSurvivesAnEntirelyNewSessionAndKeepsOtherAccountData(): void
+    public function testAccountProgressIgnoresGuestStateAndSurvivesANewSession(): void
     {
         $previousSession = $_SESSION ?? null;
         try {
@@ -23,10 +23,10 @@ final class BorgAssimilationPersistenceTest extends IntegrationTestCase
             $users = $container->get(UserRepositoryInterface::class);
             self::$testSession->setUserById(101);
             $user = self::$testSession->getUser();
-            $user->setSessionData(serialize(['hiddenfleets' => [12 => 1]]));
+            $user->setSessionData(serialize(['hiddenfleets' => [12 => 1], 'anniversary_25_borg_started_at' => 920]));
             $users->save($user);
             $storage->reset();
-            $_SESSION = ['anniversary_25_borg_started_at' => 920];
+            $_SESSION = ['anniversary_25_borg_started_at' => 700];
             $time = $this->mock(StuTime::class);
             $time->shouldReceive('time')->twice()->andReturn(1000, 2000);
             $assimilation = new BorgAssimilation($storage, $time);

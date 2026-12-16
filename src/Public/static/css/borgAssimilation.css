@@ -52,7 +52,7 @@ html[data-borg-assimilation] .borg-console[data-borg-shell] {
     background-color: color-mix(in srgb, var(--borg-original-color) calc(100% - var(--borg-mix)), var(--borg-surface-tone)) !important;
 }
 
-html[data-borg-surface="game"] :is(.box, .navigation_item, .header_box).borg-console {
+html[data-borg-assimilation] :is(.box, .navigation_item, .header_box).borg-console {
     color: var(--color-6);
 }
 
@@ -142,97 +142,6 @@ html[data-borg-motion="still"] :is(.borg-backdrop-core, .borg-backdrop-signal) {
     34% { opacity: 0.19; }
     61% { opacity: 0.78; }
     89% { opacity: 0.31; }
-}
-
-html[data-borg-assimilation][data-borg-surface="public"] body > .container,
-html[data-borg-assimilation][data-borg-surface="public"] .nav_box_content,
-html[data-borg-assimilation][data-borg-surface="public"] .modal-title {
-    color: var(--borg-text);
-}
-
-html[data-borg-assimilation][data-borg-surface="public"] :is(.mainbar_box_header, .mainbar_nav_box_header, .sidebar_box_header) {
-    color: var(--borg-text);
-    border-color: var(--borg-border);
-    background-color: var(--borg-panel);
-}
-
-html[data-borg-assimilation][data-borg-surface="public"] :is(.mainbar_box_content, .sidebar_box_content, .link-box) {
-    color: var(--borg-text);
-    border-color: var(--borg-border);
-    background-color: color-mix(in srgb, #000 calc(100% - var(--borg-mix)), #060b05);
-}
-
-html[data-borg-assimilation][data-borg-surface="public"] :is(.registration_box_content, .news_box_content, .dropdown-menu) {
-    color: var(--borg-text);
-    border-color: var(--borg-border);
-    background-color: color-mix(in srgb, #121212 calc(100% - var(--borg-mix)), #0a1208);
-}
-
-html[data-borg-assimilation][data-borg-surface="public"] .modal-content {
-    border-color: var(--borg-border) !important;
-    background-color: color-mix(in srgb, #121212 calc(100% - var(--borg-mix)), #0a1208) !important;
-}
-
-html[data-borg-assimilation][data-borg-surface="public"] :is(.btn-stu, input.form-control, .stu-select) {
-    border-color: color-mix(in srgb, #8897cf calc(100% - var(--borg-mix)), #648d43);
-    color: color-mix(in srgb, #fff calc(100% - var(--borg-mix)), #d5e8c8);
-    background-color: color-mix(in srgb, #262323 calc(100% - var(--borg-mix)), #162610);
-}
-
-html[data-borg-assimilation][data-borg-surface="public"] :is(input.form-control, .stu-select, .stu-border-faction) {
-    background-color: color-mix(in srgb, #121212 calc(100% - var(--borg-mix)), #070e05);
-}
-
-html[data-borg-assimilation][data-borg-surface="public"] .stu-border-faction {
-    border-color: color-mix(in srgb, #8897cf calc(100% - var(--borg-mix)), #648d43);
-}
-
-html[data-borg-assimilation][data-borg-surface="public"] .stu-bg-dark {
-    background-color: var(--borg-panel);
-}
-
-html[data-borg-assimilation][data-borg-surface="public"] #main #faq .card,
-html[data-borg-assimilation][data-borg-surface="public"] #main #faq .card .card-header .btn-header-link,
-html[data-borg-assimilation][data-borg-surface="public"] #main #faq .card .collapse.show {
-    color: var(--borg-text);
-    background-color: color-mix(in srgb, #121212 calc(100% - var(--borg-mix)), #0a1208);
-}
-
-html[data-borg-assimilation][data-borg-surface="public"] .tooltip-box {
-    color: color-mix(in srgb, #c2b942 calc(100% - var(--borg-mix)), #c4e8a5);
-    border-color: color-mix(in srgb, #c2b942 calc(100% - var(--borg-mix)), #759b47);
-    background-color: color-mix(in srgb, #121212 calc(100% - var(--borg-mix)), #0a1208);
-}
-
-html[data-borg-assimilation][data-borg-surface="public"] :is(.btn-stu, .link-box):hover,
-html[data-borg-assimilation][data-borg-surface="public"] input.form-control:focus {
-    border-color: color-mix(in srgb, #c2b942 calc(100% - var(--borg-mix)), #a6e65c);
-    color: color-mix(in srgb, #c2b942 calc(100% - var(--borg-mix)), #d2ff9c);
-}
-
-html[data-borg-assimilation][data-borg-surface="public"] input.form-control:focus {
-    color: color-mix(in srgb, #fff calc(100% - var(--borg-mix)), #d2ff9c);
-    background-color: var(--borg-panel);
-}
-
-html[data-borg-assimilation][data-borg-surface="public"] .container a:not(.btn-stu, .link-box, .dropdown-item) {
-    color: color-mix(in srgb, #007bff calc(100% - var(--borg-mix)), #9edc68);
-}
-
-html[data-borg-assimilation][data-borg-surface="public"] #banner img {
-    filter: grayscale(calc(var(--borg-image-shift) * 0.8)) sepia(calc(var(--borg-image-shift) * 0.6)) hue-rotate(calc(var(--borg-image-shift) * 40deg));
-}
-
-@media (max-width: 768px) {
-    html[data-borg-assimilation][data-borg-surface="public"] :is(#dropdownMenuButton, #dropdownMenuButton2) {
-        color: color-mix(in srgb, #c2b942 calc(100% - var(--borg-mix)), #b4e97d);
-        border-color: var(--borg-border);
-        background-color: color-mix(in srgb, #121212 calc(100% - var(--borg-mix)), #0a1208);
-    }
-
-    html[data-borg-assimilation][data-borg-surface="public"] .dropdown-item {
-        color: color-mix(in srgb, #c2b942 calc(100% - var(--borg-mix)), #b4e97d);
-    }
 }
 
 @media print {
