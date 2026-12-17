@@ -12,6 +12,7 @@ use Stu\Component\Database\DatabaseEntryTypeEnum;
 use Stu\Component\Spacecraft\SpacecraftModuleTypeEnum;
 use Stu\Component\Spacecraft\SpacecraftRumpCategoryEnum;
 use Stu\Component\Spacecraft\SpacecraftRumpRoleEnum;
+use Stu\Extension\ExtensionHooks;
 use Stu\Module\Admin\Lib\RumpCreatorData;
 use Stu\Module\Admin\View\RumpCreator\ShowRumpCreator;
 use Stu\Module\Control\ActionControllerInterface;
@@ -24,7 +25,6 @@ use Stu\Orm\Entity\ShipRumpModuleLevel;
 use Stu\Orm\Entity\ShipRumpModuleSpecial;
 use Stu\Orm\Entity\ShipRumpSpecial;
 use Stu\Orm\Entity\SpacecraftRump;
-use Stu\Orm\Entity\SpacecraftRump3DModel;
 use Stu\Orm\Entity\SpacecraftRumpBaseValues;
 use Stu\Orm\Repository\BuildingRepositoryInterface;
 use Stu\Orm\Repository\CommodityRepositoryInterface;
@@ -45,6 +45,7 @@ final class CreateRump implements ActionControllerInterface
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
+        private readonly ExtensionHooks $extensions,
         private readonly SpacecraftRumpRepositoryInterface $spacecraftRumpRepository,
         private readonly DatabaseEntryRepositoryInterface $databaseEntryRepository,
         private readonly DatabaseCategoryRepositoryInterface $databaseCategoryRepository,
@@ -317,10 +318,8 @@ final class CreateRump implements ActionControllerInterface
         if ($moduleLevels === null && request::postString('create_module_levels') !== false) {
             return null;
         }
-        $model3d = request::postString('create_model_3d') === false
-            ? null
-            : $this->readModel3dData($context, $id);
-        if ($model3d === false) {
+        $extensionData = $this->extensions->readRumpData($context, $id);
+        if ($extensionData === false) {
             return null;
         }
         $costs = $this->readCosts($context);
@@ -349,7 +348,7 @@ final class CreateRump implements ActionControllerInterface
             'database_entry' => $databaseEntry,
             'database_entry_update' => $databaseEntryUpdate,
             'module_levels' => $moduleLevels,
-            'model_3d' => $model3d,
+            'extensions' => $extensionData,
             'costs' => $costs,
             'module_special_ids' => $moduleSpecialIds,
             'building_function_ids' => $buildingFunctionIds,
@@ -503,23 +502,7 @@ final class CreateRump implements ActionControllerInterface
             $this->entityManager->persist($moduleLevel);
         }
 
-        $model = $this->entityManager->find(SpacecraftRump3DModel::class, $rump->getId());
-        if ($data->get('model_3d') === null) {
-            if ($model !== null) {
-                $this->entityManager->remove($model);
-            }
-        } else {
-            $modelData = $data->get('model_3d');
-            if (!$modelData instanceof RumpCreatorData) {
-                throw new LogicException('3D model configuration does not exist');
-            }
-            $model ??= new SpacecraftRump3DModel()->setRump($rump);
-            $model
-                ->setWidth($modelData->get('width'))
-                ->setHeight($modelData->get('height'))
-                ->setRotation($modelData->get('rotation'));
-            $this->entityManager->persist($model);
-        }
+        $this->extensions->saveRumpData($rump, $data->get('extensions'));
 
         foreach ($data->get('costs')->all() as $cost) {
             $commodity = $this->commodityRepository->find($cost['commodity_id']);
@@ -738,24 +721,6 @@ final class CreateRump implements ActionControllerInterface
         usort($entries, fn (DatabaseEntry $a, DatabaseEntry $b): int => [$a->getSort(), $a->getId()] <=> [$b->getSort(), $b->getId()]);
 
         return new RumpCreatorData($entries);
-    }
-
-    private function readModel3dData(ActionControllerContext $context, int $rumpId): RumpCreatorData|false
-    {
-        $model3d = ['rump_id' => $rumpId];
-        foreach ([
-            'width' => ['model_3d_width', '3D-Modellbreite'],
-            'height' => ['model_3d_height', '3D-Modellhöhe'],
-            'rotation' => ['model_3d_rotation', '3D-Modellrotation']
-        ] as $field => [$requestField, $label]) {
-            $value = $this->readInteger($context, $requestField, $label, 0, PHP_INT_MAX);
-            if ($value === false) {
-                return false;
-            }
-            $model3d[$field] = $value;
-        }
-
-        return new RumpCreatorData($model3d);
     }
 
     private function readDatabaseEntryData(ActionControllerContext $context): ?RumpCreatorData

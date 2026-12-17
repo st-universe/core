@@ -7,6 +7,7 @@ namespace Stu\Module\Game\Lib\View\Provider;
 use Stu\Component\Crew\Skill\CrewSkillLevelEnum;
 use Stu\Component\Faction\FactionEnum;
 use Stu\Component\Player\Settings\UserSettingsProviderInterface;
+use Stu\Extension\ExtensionHooks;
 use Stu\Module\Control\Component\View\ViewControllerContext;
 use Stu\Module\Control\GameUserRoleCheckerInterface;
 use Stu\Module\PlayerSetting\Lib\UserSettingEnum;
@@ -18,13 +19,15 @@ final class PlayerSettingsProvider implements ViewComponentProviderInterface
     public function __construct(
         private readonly UserSettingsProviderInterface $userSettingsProvider,
         private readonly UserCrewRankRepositoryInterface $userCrewRankRepository,
-        private readonly GameUserRoleCheckerInterface $gameUserRoleChecker
+        private readonly GameUserRoleCheckerInterface $gameUserRoleChecker,
+        private readonly ExtensionHooks $extensions
     ) {}
 
     #[\Override]
     public function setTemplateVariables(ViewControllerContext $game): void
     {
         $user = $game->getUser();
+        $this->extensions->view('settings.sections', $game);
 
         $game->appendNavigationPart(
             'options.php',

@@ -9,7 +9,6 @@ final readonly class RumpCreatorTemplateConfiguration
     public function __construct(
         public RumpCreatorData $baseValues,
         public RumpCreatorData $moduleLevels,
-        public RumpCreatorData $models,
         public RumpCreatorData $costs,
         public RumpCreatorData $moduleSpecialIds,
         public RumpCreatorData $buildingFunctionIds,

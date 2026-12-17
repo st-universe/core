@@ -227,17 +227,7 @@
         </table>
     </div>
     <br />
-    <div class="divhead">3D-Modell</div>
-    <div class="divbody">
-        <label><input type="checkbox" name="create_model_3d" value="1" /> 3D-Modell-Konfiguration anlegen</label>
-        <table class="tcal" style="margin-top: 8px;">
-            <tr><td>Breite</td><td><input type="number" min="0" name="model_3d_width" value="0" required="required" /></td></tr>
-            <tr><td>Höhe</td><td><input type="number" min="0" name="model_3d_height" value="0" required="required" /></td></tr>
-            <tr><td>Rotation</td><td><input type="number" min="0" name="model_3d_rotation" value="0" required="required" /></td></tr>
-        </table>
-        <div style="margin-top: 8px;">Die Bilddatei assets/ships/Rumpf-ID.png und gegebenenfalls das 3D-Modell müssen separat bereitgestellt werden</div>
-    </div>
-    <br />
+{% for template in EXTENSIONS.templates('admin.rump.fields') %}{% include template %}{% endfor %}
     <div class="divhead">Datenbankeintrag</div>
     <div class="divbody">
         <table class="tcal">
@@ -431,11 +421,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         setValue('create_module_levels', template.moduleLevels !== null);
 
-        const model = template.model3d || { width: 0, height: 0, rotation: 0 };
-        setValue('create_model_3d', template.model3d !== null);
-        setValue('model_3d_width', model.width);
-        setValue('model_3d_height', model.height);
-        setValue('model_3d_rotation', model.rotation);
+{% for template in EXTENSIONS.templates('admin.rump.fill') %}{% include template %}{% endfor %}
 
         costContainer.replaceChildren();
         (template.costs || []).forEach(addCost);

@@ -33,9 +33,6 @@ class SpacecraftRump
     #[OneToOne(targetEntity: SpacecraftRumpBaseValues::class, mappedBy: 'rump', cascade: ['all'], fetch: 'EXTRA_LAZY')]
     private ?SpacecraftRumpBaseValues $baseValues = null;
 
-    #[OneToOne(targetEntity: SpacecraftRump3DModel::class, mappedBy: 'rump', cascade: ['all'])]
-    private ?SpacecraftRump3DModel $model3d = null;
-
     #[Column(type: 'integer', nullable: false, enumType: SpacecraftRumpCategoryEnum::class)]
     private SpacecraftRumpCategoryEnum $category_id;
 
@@ -173,11 +170,6 @@ class SpacecraftRump
     public function getBaseValues(): SpacecraftRumpBaseValues
     {
         return $this->baseValues ?? throw new LogicException('Rump has no base balues');
-    }
-
-    public function get3DModel(): SpacecraftRump3DModel|false
-    {
-        return $this->model3d ?? false;
     }
 
     public function getCategoryId(): SpacecraftRumpCategoryEnum

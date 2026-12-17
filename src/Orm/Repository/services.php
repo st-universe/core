@@ -142,7 +142,6 @@ use Stu\Orm\Entity\SpacecraftEmergency;
 use Stu\Orm\Entity\SpacecraftLog;
 use Stu\Orm\Entity\SpacecraftLogScan;
 use Stu\Orm\Entity\SpacecraftRump;
-use Stu\Orm\Entity\SpacecraftRump3DModel;
 use Stu\Orm\Entity\SpacecraftSystem;
 use Stu\Orm\Entity\StarSystem;
 use Stu\Orm\Entity\StarSystemMap;
@@ -454,8 +453,6 @@ return [
         fn (ContainerInterface $c): EntityRepository => $c->get(EntityManagerInterface::class)->getRepository(ShipRumpModuleLevel::class),
     SpacecraftRumpRepositoryInterface::class =>
         fn (ContainerInterface $c): EntityRepository => $c->get(EntityManagerInterface::class)->getRepository(SpacecraftRump::class),
-    SpacecraftRump3DModelRepositoryInterface::class =>
-        fn (ContainerInterface $c): EntityRepository => $c->get(EntityManagerInterface::class)->getRepository(SpacecraftRump3DModel::class),
     ShipRumpRoleRepositoryInterface::class =>
         fn (ContainerInterface $c): EntityRepository => $c->get(EntityManagerInterface::class)->getRepository(ShipRumpRole::class),
     ShipRumpSpecialRepositoryInterface::class =>

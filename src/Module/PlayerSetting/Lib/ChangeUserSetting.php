@@ -10,16 +10,17 @@ final class ChangeUserSetting implements ChangeUserSettingInterface
     public function __construct(private UserSettingRepositoryInterface $userSettingRepository) {}
 
     #[\Override]
-    public function change(User $user, UserSettingEnum $setting, string $value): void
+    public function change(User $user, UserSettingEnum|string $setting, string $value): void
     {
-        $userSetting = $user->getSettings()->get($setting->value);
+        $key = $setting instanceof UserSettingEnum ? $setting->value : $setting;
+        $userSetting = $user->getSettings()->get($key);
         if ($userSetting === null) {
             $userSetting = $this->userSettingRepository->prototype();
             $userSetting
                 ->setUser($user)
                 ->setSetting($setting);
 
-            $user->getSettings()->set($setting->value, $userSetting);
+            $user->getSettings()->set($key, $userSetting);
         }
 
         $userSetting->setValue($value);
@@ -28,9 +29,10 @@ final class ChangeUserSetting implements ChangeUserSettingInterface
     }
 
     #[\Override]
-    public function reset(User $user, UserSettingEnum $setting): void
+    public function reset(User $user, UserSettingEnum|string $setting): void
     {
-        $userSetting = $user->getSettings()->get($setting->value);
+        $key = $setting instanceof UserSettingEnum ? $setting->value : $setting;
+        $userSetting = $user->getSettings()->get($key);
         if ($userSetting !== null) {
             $user->getSettings()->removeElement($userSetting);
             $this->userSettingRepository->delete($userSetting);

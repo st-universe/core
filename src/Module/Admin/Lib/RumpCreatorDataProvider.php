@@ -21,7 +21,6 @@ use Stu\Orm\Entity\ShipRumpModuleLevel;
 use Stu\Orm\Entity\ShipRumpModuleSpecial;
 use Stu\Orm\Entity\ShipRumpRole;
 use Stu\Orm\Entity\SpacecraftRump;
-use Stu\Orm\Entity\SpacecraftRump3DModel;
 use Stu\Orm\Entity\SpacecraftRumpBaseValues;
 use Stu\Orm\Repository\BuildingRepositoryInterface;
 use Stu\Orm\Repository\CommodityRepositoryInterface;
@@ -36,7 +35,6 @@ use Stu\Orm\Repository\ShipRumpCostRepositoryInterface;
 use Stu\Orm\Repository\ShipRumpModuleLevelRepositoryInterface;
 use Stu\Orm\Repository\ShipRumpRoleRepositoryInterface;
 use Stu\Orm\Repository\ShipRumpSpecialRepositoryInterface;
-use Stu\Orm\Repository\SpacecraftRump3DModelRepositoryInterface;
 use Stu\Orm\Repository\SpacecraftRumpRepositoryInterface;
 
 final class RumpCreatorDataProvider
@@ -45,7 +43,6 @@ final class RumpCreatorDataProvider
         private readonly EntityManagerInterface $entityManager,
         private readonly SpacecraftRumpRepositoryInterface $spacecraftRumpRepository,
         private readonly ShipRumpModuleLevelRepositoryInterface $shipRumpModuleLevelRepository,
-        private readonly SpacecraftRump3DModelRepositoryInterface $spacecraftRump3DModelRepository,
         private readonly ShipRumpCostRepositoryInterface $shipRumpCostRepository,
         private readonly ShipRumpBuildingFunctionRepositoryInterface $shipRumpBuildingFunctionRepository,
         private readonly ShipRumpSpecialRepositoryInterface $shipRumpSpecialRepository,
@@ -95,7 +92,6 @@ final class RumpCreatorDataProvider
         return new RumpCreatorTemplateConfiguration(
             $this->getBaseValuesByRumpId(),
             $this->getModuleLevelsByRumpId(),
-            $this->getModelsByRumpId(),
             $this->getCostsByRumpId(),
             $this->getModuleSpecialIdsByRumpId(),
             $this->getBuildingFunctionIdsByRumpId(),
@@ -137,16 +133,6 @@ final class RumpCreatorDataProvider
                 'max' => $moduleLevel->getMaximumLevel($type),
                 'mandatory' => $moduleLevel->isMandatory($type)
             ];
-        }
-
-        return new RumpCreatorData($result);
-    }
-
-    private function getModelsByRumpId(): RumpCreatorData
-    {
-        $result = [];
-        foreach ($this->spacecraftRump3DModelRepository->findAll() as $model) {
-            $result[$model->getRumpId()] = $model;
         }
 
         return new RumpCreatorData($result);
@@ -212,7 +198,6 @@ final class RumpCreatorDataProvider
             'core' => $this->getCoreValues($rump)->all(),
             'baseValues' => $this->getBaseValueTemplate($configuration->baseValues->get($rumpId))->all(),
             'moduleLevels' => $configuration->moduleLevels->get($rumpId),
-            'model3d' => $this->getModelTemplate($configuration->models->get($rumpId))->all(),
             'costs' => $this->getCostTemplates($configuration->costs->get($rumpId))->all(),
             'moduleSpecialIds' => $configuration->moduleSpecialIds->get($rumpId) ?? [],
             'buildingFunctionIds' => $configuration->buildingFunctionIds->get($rumpId) ?? [],
@@ -277,19 +262,6 @@ final class RumpCreatorDataProvider
             'base_sensor_range' => $baseValue->getBaseSensorRange(),
             'base_warpdrive' => $baseValue->getBaseWarpDrive(),
             'special_slots' => $baseValue->getSpecialSlots()
-        ]);
-    }
-
-    private function getModelTemplate(?SpacecraftRump3DModel $model): RumpCreatorData
-    {
-        if ($model === null) {
-            return new RumpCreatorData(null);
-        }
-
-        return new RumpCreatorData([
-            'width' => $model->getWidth(),
-            'height' => $model->getHeight(),
-            'rotation' => $model->getRotation()
         ]);
     }
 

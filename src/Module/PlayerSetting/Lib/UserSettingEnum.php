@@ -23,7 +23,6 @@ enum UserSettingEnum: string
     case WARPSPLIT_AUTO_CARRYOVER_DEFAULT = 'warpsplit_auto_carryover_default';
     case SHOW_PIRATE_HISTORY_ENTRYS = 'show_pirate_history_entrys';
     case INBOX_MESSENGER_STYLE = 'inbox_messenger_style';
-    case SHOW_3D_MODEL = 'show_3d_model';
     case CREW_RACE_USAGE = 'crew_race_usage';
 
     case DEFAULT_VIEW = 'default_view';
@@ -73,7 +72,6 @@ enum UserSettingEnum: string
             self::CSS_COLOR_SHEET => 'Auswahl der Interface-Farben',
             self::SHOW_PIRATE_HISTORY_ENTRYS => 'Zeigt Einträge in der History an, die durch Interaktion mit dem Piraten-NPC entstanden sind',
             self::INBOX_MESSENGER_STYLE => 'Nachrichteneingang des "Persönlich"-Ordners ist wie bei einem Messenger nach Kontakten gruppiert',
-            self::SHOW_3D_MODEL => 'Zeigt 3D Modelle im Spiel an (nur für Beta Tester)',
             self::CREW_RACE_USAGE => 'Crew-Rassen verwenden'
         };
     }
@@ -107,7 +105,6 @@ enum UserSettingEnum: string
             self::CSS_COLOR_SHEET => $settingsProvider->getCss($user),
             self::SHOW_PIRATE_HISTORY_ENTRYS => $settingsProvider->isShowPirateHistoryEntrys($user),
             self::INBOX_MESSENGER_STYLE => $settingsProvider->isInboxMessengerStyle($user),
-            self::SHOW_3D_MODEL => $settingsProvider->isShow3DModel($user),
             self::CREW_RACE_USAGE => false
         };
     }
