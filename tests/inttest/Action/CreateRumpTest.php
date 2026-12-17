@@ -124,10 +124,6 @@ final class CreateRumpTest extends ActionTestCase
             'building_function_ids' => ['1'],
             'special_ability_ids' => ['1'],
             'colonization_building_id' => '12345',
-            'create_model_3d' => '1',
-            'model_3d_width' => '34',
-            'model_3d_height' => '35',
-            'model_3d_rotation' => '36',
             'create_database_entry' => '1',
             'database_entry_id' => '59999999',
             'database_entry_description' => 'Creator Testrumpf Datenbank',
@@ -165,7 +161,6 @@ final class CreateRumpTest extends ActionTestCase
         self::assertSame('1', (string) $connection->fetchOne('SELECT building_function FROM stu_rumps_buildingfunction WHERE rump_id = ?', [19999]));
         self::assertSame('1', (string) $connection->fetchOne('SELECT special FROM stu_rumps_specials WHERE rump_id = ?', [19999]));
         self::assertSame('12345', (string) $connection->fetchOne('SELECT building_id FROM stu_rumps_colonize_building WHERE rump_id = ?', [19999]));
-        self::assertSame('34', (string) $connection->fetchOne('SELECT width FROM stu_rumps_3d_model WHERE rump_id = ?', [19999]));
 
         request::setMockVars([
             'B_UPDATE_RUMP' => '1',
@@ -226,7 +221,6 @@ final class CreateRumpTest extends ActionTestCase
         self::assertSame('Bearbeiteter Datenbankeintrag', $connection->fetchOne('SELECT description FROM stu_database_entrys WHERE id = ?', [59999999]));
         self::assertSame('Bearbeiteter Datenbanktext', $connection->fetchOne('SELECT data FROM stu_database_entrys WHERE id = ?', [59999999]));
         self::assertFalse((bool) $connection->fetchOne('SELECT COUNT(*) FROM stu_rump_module_level WHERE rump_id = ?', [19999]));
-        self::assertFalse((bool) $connection->fetchOne('SELECT COUNT(*) FROM stu_rumps_3d_model WHERE rump_id = ?', [19999]));
         self::assertFalse((bool) $connection->fetchOne('SELECT COUNT(*) FROM stu_rump_costs WHERE rump_id = ?', [19999]));
         self::assertFalse((bool) $connection->fetchOne('SELECT COUNT(*) FROM stu_rumps_module_special WHERE rump_id = ?', [19999]));
         self::assertFalse((bool) $connection->fetchOne('SELECT COUNT(*) FROM stu_rumps_buildingfunction WHERE rump_id = ?', [19999]));

@@ -78,16 +78,6 @@ class CloakedNbsScanActionTest extends TwigTestCase
                 return false;
             }
 
-            public function getRump(): object
-            {
-                return new class () {
-                    public function get3DModel(): ?string
-                    {
-                        return null;
-                    }
-                };
-            }
-
             public function isCloaked(): bool
             {
                 return false;

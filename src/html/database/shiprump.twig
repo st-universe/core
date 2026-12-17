@@ -4,7 +4,7 @@
     <tr>
         <th colspan="2">Rumpfdetails</th>
     </tr>
-    <tr>
+    <tr{% if entryMedia|default("")|trim %} class="database-rump-thumbnail"{% endif %}>
         <td colspan="2">
             <img src="assets/ships/{{ RUMP.getId }}.png" title="{{ RUMP.getName }}" />
         </td>

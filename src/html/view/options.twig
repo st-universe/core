@@ -150,6 +150,7 @@
         </table>
     </form>
     <br />
+{% for template in EXTENSIONS.templates('settings.sections') %}{% include template %}{% endfor %}
     <form action="options.php" method="post">
         <input type="hidden" name="sstr" value="{{ SESSIONSTRING }}" />
         <table class="tcal">

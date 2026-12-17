@@ -23,8 +23,8 @@ class UserSetting
     private User $user;
 
     #[Id]
-    #[Column(type: 'string', enumType: UserSettingEnum::class)]
-    private UserSettingEnum $setting;
+    #[Column(type: 'string')]
+    private string $setting;
 
     #[Column(type: 'string')]
     private string $value = '';
@@ -36,9 +36,9 @@ class UserSetting
         return $this;
     }
 
-    public function setSetting(UserSettingEnum $setting): UserSetting
+    public function setSetting(UserSettingEnum|string $setting): UserSetting
     {
-        $this->setting = $setting;
+        $this->setting = $setting instanceof UserSettingEnum ? $setting->value : $setting;
 
         return $this;
     }

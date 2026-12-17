@@ -7,7 +7,7 @@ namespace Stu\Migrations\Sqlite;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 
-final class Version20261114065833 extends AbstractMigration
+final class Version20261217130717 extends AbstractMigration
 {
     public function getDescription(): string
     {
@@ -437,7 +437,6 @@ final class Version20261114065833 extends AbstractMigration
         $this->addSql('CREATE INDEX rump_cost_ship_rump_idx ON stu_rump_costs (rump_id)');
         $this->addSql('CREATE INDEX IDX_11BE8AA4B4ACC212 ON stu_rump_costs (commodity_id)');
         $this->addSql('CREATE TABLE stu_rump_module_level (type_values CLOB DEFAULT NULL, rump_id INTEGER NOT NULL, PRIMARY KEY (rump_id), CONSTRAINT FK_30CC05172EE98D4C FOREIGN KEY (rump_id) REFERENCES stu_rump (id) ON DELETE CASCADE NOT DEFERRABLE INITIALLY IMMEDIATE)');
-        $this->addSql('CREATE TABLE stu_rumps_3d_model (width INTEGER NOT NULL, height INTEGER NOT NULL, rotation INTEGER NOT NULL, rump_id INTEGER NOT NULL, PRIMARY KEY (rump_id), CONSTRAINT FK_E02312A32EE98D4C FOREIGN KEY (rump_id) REFERENCES stu_rump (id) ON DELETE CASCADE NOT DEFERRABLE INITIALLY IMMEDIATE)');
         $this->addSql('CREATE TABLE stu_rumps_buildingfunction (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, rump_id INTEGER NOT NULL, building_function INTEGER NOT NULL)');
         $this->addSql('CREATE INDEX building_function_ship_rump_idx ON stu_rumps_buildingfunction (rump_id)');
         $this->addSql('CREATE INDEX building_function_idx ON stu_rumps_buildingfunction (building_function)');
@@ -820,7 +819,6 @@ final class Version20261114065833 extends AbstractMigration
         $this->addSql('DROP TABLE stu_rump_base_values');
         $this->addSql('DROP TABLE stu_rump_costs');
         $this->addSql('DROP TABLE stu_rump_module_level');
-        $this->addSql('DROP TABLE stu_rumps_3d_model');
         $this->addSql('DROP TABLE stu_rumps_buildingfunction');
         $this->addSql('DROP TABLE stu_rumps_cat_role_crew');
         $this->addSql('DROP TABLE stu_rumps_categories');

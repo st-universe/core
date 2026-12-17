@@ -499,7 +499,8 @@ div.arrow:hover {
   margin: 3px 0;
 }
 
-.torpedoTransferSlider {
+.torpedoTransferSlider,
+input.stuSlider[type="range"] {
   appearance: none;
   -webkit-appearance: none;
   width: 120px;
@@ -511,7 +512,8 @@ div.arrow:hover {
   cursor: pointer;
 }
 
-.torpedoTransferSlider::-webkit-slider-thumb {
+.torpedoTransferSlider::-webkit-slider-thumb,
+input.stuSlider[type="range"]::-webkit-slider-thumb {
   appearance: none;
   -webkit-appearance: none;
   width: 10px;
@@ -521,7 +523,8 @@ div.arrow:hover {
   box-shadow: inset 0 0 0 1px #000000, 0 0 4px var(--color-31);
 }
 
-.torpedoTransferSlider::-moz-range-thumb {
+.torpedoTransferSlider::-moz-range-thumb,
+input.stuSlider[type="range"]::-moz-range-thumb {
   width: 10px;
   height: 16px;
   border: 1px solid var(--color-35);
@@ -530,12 +533,14 @@ div.arrow:hover {
   box-shadow: inset 0 0 0 1px #000000, 0 0 4px var(--color-31);
 }
 
-.torpedoTransferSlider:focus-visible {
+.torpedoTransferSlider:focus-visible,
+input.stuSlider[type="range"]:focus-visible {
   outline: 1px solid var(--color-56);
   outline-offset: 2px;
 }
 
-.torpedoTransferSlider:disabled {
+.torpedoTransferSlider:disabled,
+input.stuSlider[type="range"]:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
@@ -556,6 +561,7 @@ div.arrow:hover {
 .starmapSectionControls input[type="checkbox"],
 .regionMapControls input[type="checkbox"],
 .crew-management-filters input[type="checkbox"],
+input.stuCheckbox[type="checkbox"],
 input[type="radio"].torpedoSelection {
   appearance: none;
   -webkit-appearance: none;
@@ -576,6 +582,7 @@ input[type="radio"].torpedoSelection {
 .starmapSectionControls input[type="checkbox"]:hover,
 .regionMapControls input[type="checkbox"]:hover,
 .crew-management-filters input[type="checkbox"]:hover,
+input.stuCheckbox[type="checkbox"]:hover,
 input[type="radio"].torpedoSelection:hover {
   border-color: var(--color-35);
   background: var(--color-31);
@@ -584,6 +591,7 @@ input[type="radio"].torpedoSelection:hover {
 .starmapSectionControls input[type="checkbox"]:checked,
 .regionMapControls input[type="checkbox"]:checked,
 .crew-management-filters input[type="checkbox"]:checked,
+input.stuCheckbox[type="checkbox"]:checked,
 input[type="radio"].torpedoSelection:checked {
   border-color: var(--color-35);
   background:
@@ -596,6 +604,7 @@ input[type="radio"].torpedoSelection:checked {
 .starmapSectionControls input[type="checkbox"]:checked::after,
 .regionMapControls input[type="checkbox"]:checked::after,
 .crew-management-filters input[type="checkbox"]:checked::after,
+input.stuCheckbox[type="checkbox"]:checked::after,
 input[type="radio"].torpedoSelection:checked::after {
   content: "";
   width: 8px;
@@ -608,6 +617,7 @@ input[type="radio"].torpedoSelection:checked::after {
 .starmapSectionControls input[type="checkbox"]:focus-visible,
 .regionMapControls input[type="checkbox"]:focus-visible,
 .crew-management-filters input[type="checkbox"]:focus-visible,
+input.stuCheckbox[type="checkbox"]:focus-visible,
 input[type="radio"].torpedoSelection:focus-visible {
   outline: 1px solid var(--color-56);
   outline-offset: 2px;
@@ -3732,41 +3742,6 @@ label.linkbutton:hover {
 
 .basic-trade-chart-xaxis-label-right {
   transform: translateX(-100%);
-}
-
-.ship3d-container {
-  position: relative;
-  background: transparent;
-  display: inline-block;
-  overflow: hidden;
-  margin: 0 auto;
-}
-
-.ship3d-canvas {
-  display: block;
-  cursor: grab;
-}
-
-.ship3d-canvas:active {
-  cursor: grabbing;
-}
-
-.ship3d-loading {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  color: var(--color-23);
-  font-size: 12px;
-  z-index: 3;
-  white-space: nowrap;
-}
-
-.ship3d-error {
-  color: #ff0000;
-  font-size: 11px;
-  text-align: center;
-  padding: 10px;
 }
 
 .repair-active-row td {

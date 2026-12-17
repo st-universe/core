@@ -1,6 +1,14 @@
+{% set entryMedia %}{% if RUMP is defined and RUMP %}{% for template in EXTENSIONS.templates('database.rump.media') %}{% include template %}{% endfor %}{% endif %}{% endset %}
+{% if entryMedia|trim %}
+<div class="database-rump-layout">
+{% endif %}
 {% if ENTRY.getTypeObject %}
 <div style="width: 250px; display: table-cell; padding-right: 5px;">
 	{% include 'html/database/'~ ENTRY.getTypeObject.getMacro ~'.twig' %}
+</div>
+{% endif %}
+{% if entryMedia|trim %}
+	{{ entryMedia }}
 </div>
 {% endif %}
 {% if ENTRY.getData %}

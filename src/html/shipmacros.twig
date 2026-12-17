@@ -3,9 +3,10 @@
 {% set rumpname = ship.getRumpName %}
 {% set user = ship.getUser %}
 {% set assimilation = getBorgAssimilationState(ship) %}
+{% set shipMedia %}{% if not assimilation.image and not ship.isCloaked and not ship.isHeldByTholianWeb %}{% for template in EXTENSIONS.templates('ship.image') %}{% include template %}{% endfor %}{% endif %}{% endset %}
 
-{% if ship.getRump.get3DModel and not ship.isCloaked and not ship.isHeldByTholianWeb and not assimilation.image and IS_ADMIN %}
-{{ _self.spacecraft3DModel(ship) }}
+{% if shipMedia|trim %}
+{{ shipMedia }}
 {% else %}
 {% if ship.isCloaked %}
 {% set imagesrc = 'assets/ships/' ~ rumpid ~ '_cloaked.png' %}
@@ -41,8 +42,6 @@
 {% set assimilation = getBorgAssimilationState(ship) %}
 {% if assimilation.image %}
 {{ _self.assimilatedShipImage(assimilation, '/assets/ships/' ~ ship.getRumpId ~ (ship.isCloaked ? '_cloaked' : '') ~ '.png', ship.getRumpName, '', ship.isCloaked ? 'opacity:0.55;' : '') }}
-{% elseif ship.getRump.get3DModel and not ship.isCloaked and not ship.isHeldByTholianWeb and IS_ADMIN %}
-{{ _self.spacecraft3DModel(ship) }}
 {% else %}
 {% if ship.isCloaked %}
 <img src="/assets/ships/{{ ship.getRumpId }}_cloaked.png" style="opacity:0.55;" title="{{ ship.getRumpName }}" />
@@ -50,18 +49,6 @@
 <img src="/assets/ships/{{ ship.getRumpId }}.png" title="{{ ship.getRumpName }}" />
 {% endif %}
 {% endif %}
-{% endmacro %}
-
-{% macro spacecraft3DModel(ship) %}
-{% set rumpid = ship.getRumpId %}
-{% set modelPath = '/assets/ships/3dmodel/' ~ rumpid ~ '.glb' %}
-{% set containerId = 'ship3d-' ~ ship.getId ~ '-' ~ random() %}
-{% set isWarped = ship.isWarped %}
-{% set isImpulse = ship.getImpulseState %}
-
-<div class="ship3d-container" id="{{ containerId }}" data-model="{{ modelPath }}" data-warp="{{ isWarped ? '1' : '0' }}"
-    data-impulse="{{ isImpulse ? '1' : '0' }}" data-title="{{ ship.getRumpName }}">
-</div>
 {% endmacro %}
 
 {% macro shipimagenameastitle(ship) %}
