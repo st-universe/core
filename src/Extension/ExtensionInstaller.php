@@ -66,14 +66,14 @@ final class ExtensionInstaller
         return [
             'repository' => $repository,
             'branch' => $branch,
-            'intervalSeconds' => max(60, (int) ($deployment['intervalSeconds'] ?? 300)),
+            'intervalSeconds' => max(60, (int) ($deployment['intervalSeconds'] ?? 60)),
         ];
     }
 
     private function ensureInstallationDirectory(string $id): string
     {
         $base = $this->root . '/var/extensions/' . $id;
-        if (!is_dir($base) && !mkdir($base, 0750, true) && !is_dir($base)) {
+        if (is_link($base) || (!is_dir($base) && !mkdir($base, 0o750, true) && !is_dir($base))) {
             throw new RuntimeException('Cannot create module installation directory');
         }
 
@@ -93,6 +93,10 @@ final class ExtensionInstaller
     private function shouldSkipInstall(string $base, array $deployment, bool $force): bool
     {
         $lastCheck = is_file($base . '/last-check') ? (int) file_get_contents($base . '/last-check') : 0;
-        return !$force && time() - $lastCheck < $deployment['intervalSeconds'];
+        $now = time();
+        if ($deployment['intervalSeconds'] === 60) {
+            return !$force && intdiv($now, 60) === intdiv($lastCheck, 60);
+        }
+        return !$force && $now - $lastCheck < $deployment['intervalSeconds'];
     }
 }

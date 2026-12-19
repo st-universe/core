@@ -24,7 +24,7 @@ try {
     foreach ($result['messages'] as $message) {
         fwrite(STDERR, $message . PHP_EOL);
     }
-    exit(($result['failed'] ?? false) ? 1 : ($result['changed'] ? 10 : 0));
+    exit(($result['changed'] ? 10 : 0) + (int) ($result['failed'] ?? false));
 } catch (Throwable $error) {
     fwrite(STDERR, '[extensions] deployment failed: ' . $error->getMessage() . PHP_EOL);
     exit(1);

@@ -2,9 +2,18 @@
 
 cd "$(dirname "$0")" || exit 1
 exec 9>"$(git rev-parse --git-path stu-sync.lock)"
-flock -n 9 || exit 0
-
-UPSTREAM=${1:-'@{u}'}
+case "${1:-}" in
+    --extensions|--push)
+        flock -w 300 9 || exit 1
+        if [ "$1" = --extensions ]; then UPSTREAM=@; else UPSTREAM='@{u}'; fi
+        set -- --force
+        ;;
+    *)
+        flock -n 9 || exit 0
+        UPSTREAM=${1:-'@{u}'}
+        set --
+        ;;
+esac
 LOCAL=$(git rev-parse @) || exit 1
 REMOTE=$(git rev-parse "$UPSTREAM") || exit 1
 
@@ -17,7 +26,7 @@ send_mail () {
 if [ "$LOCAL" != "$REMOTE" ]; then
     echo "git: need to pull"
 
-    git reset --hard HEAD && git pull --rebase
+    git merge-base --is-ancestor "$LOCAL" "$REMOTE" && git merge --ff-only "$REMOTE"
     if [ $? -eq 0 ]; then
   	echo "Success: pulled from git"
     else
@@ -44,13 +53,11 @@ if [ -f var/extensions/.pending-core-install ]; then
     rm var/extensions/.pending-core-install
 fi
 
-php bin/deploy-extensions.php
+php bin/deploy-extensions.php "$@"
 EXTENSION_RESULT=$?
-if [ "$EXTENSION_RESULT" -eq 10 ]; then
+if [ "$EXTENSION_RESULT" -eq 10 ] || [ "$EXTENSION_RESULT" -eq 11 ]; then
     mkdir -p var/extensions || exit 1
     touch var/extensions/.pending-deploy || exit 1
-elif [ "$EXTENSION_RESULT" -ne 0 ]; then
-    echo "Warning: optional module deployment failed" >&2
 fi
 
 if [ -f var/extensions/.pending-deploy ]; then
@@ -66,4 +73,9 @@ if [ -f var/extensions/.pending-deploy ]; then
     fi
     jq '.game.version += 1' config/config.json | sponge config/config.json
     rm var/extensions/.pending-deploy
+fi
+
+if [ "$EXTENSION_RESULT" -ne 0 ] && [ "$EXTENSION_RESULT" -ne 10 ]; then
+    echo "Warning: optional module deployment failed" >&2
+    exit 1
 fi

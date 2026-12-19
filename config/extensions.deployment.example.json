@@ -5,7 +5,7 @@
       "deployment": {
         "repository": "git@git.example.invalid:example/extension.git",
         "branch": "example-branch",
-        "intervalSeconds": 300
+        "intervalSeconds": 60
       },
       "tablePrefixes": ["example_extension_"],
       "realtime": {

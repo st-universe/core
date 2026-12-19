@@ -158,6 +158,12 @@ final class AssetVersioningTest extends TestCase
         self::assertStringContainsString('src="/static/extensions/demo/b.png?v=', $page);
         $directory = $this->directory . '/src/Public/static/extensions/demo';
         self::assertFileEquals($module . '/logo.png', $directory . '/a.png');
+        touch($directory . '/a.png', 1000);
+        file_put_contents($module . '/portrait.png', 'changed');
+        $publisher->publish($registry);
+        clearstatcache();
+        self::assertSame(1000, filemtime($directory . '/a.png'));
+        self::assertSame('changed', file_get_contents($directory . '/b.png'));
         file_put_contents($directory . '/b.png', 'custom');
         file_put_contents($directory . '/other.png', 'unrelated');
 

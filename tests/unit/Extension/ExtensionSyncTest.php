@@ -88,7 +88,7 @@ final class ExtensionSyncTest extends StuTestCase
         self::assertStringNotContainsString('git pull', $trace);
     }
 
-    public function testCoreUpdateDeploysModulesAndKeepsOriginalGitWorkflow(): void
+    public function testCoreUpdateDeploysModulesAndFastForwardsWithoutReset(): void
     {
         self::assertSame(0, $this->runSync(10, true));
         $trace = file_get_contents($this->root . '/trace');
@@ -96,8 +96,10 @@ final class ExtensionSyncTest extends StuTestCase
         self::assertStringContainsString('php bin/publish-extension-assets.php', $trace);
         self::assertStringContainsString('php bin/deploy-extensions.php --restart', $trace);
         self::assertStringContainsString('make init-production', $trace);
-        self::assertStringContainsString('git reset --hard HEAD', $trace);
-        self::assertStringContainsString('git pull --rebase', $trace);
+        self::assertStringContainsString('git merge-base --is-ancestor same new', $trace);
+        self::assertStringContainsString('git merge --ff-only new', $trace);
+        self::assertStringNotContainsString('git reset', $trace);
+        self::assertStringNotContainsString('git pull', $trace);
         self::assertFileDoesNotExist($this->root . '/var/extensions/.pending-deploy');
     }
 
@@ -124,13 +126,40 @@ final class ExtensionSyncTest extends StuTestCase
         self::assertFileDoesNotExist($this->root . '/var/extensions/.pending-deploy');
     }
 
-    private function runSync(int $extensionResult, bool $coreChanged = false): int
+    public function testExtensionPushBypassesIntervalWithoutUpdatingCore(): void
+    {
+        self::assertSame(0, $this->runSync(10, true, '--extensions'));
+        $trace = file_get_contents($this->root . '/trace');
+        self::assertStringContainsString('php bin/deploy-extensions.php --force', $trace);
+        self::assertStringContainsString('php bin/publish-extension-assets.php', $trace);
+        self::assertStringNotContainsString('git merge', $trace);
+        self::assertStringNotContainsString('make init-production', $trace);
+    }
+
+    public function testCombinedPushProcessesCoreAndExtensionsImmediately(): void
+    {
+        self::assertSame(0, $this->runSync(10, true, '--push'));
+        $trace = file_get_contents($this->root . '/trace');
+        self::assertStringContainsString('git merge --ff-only new', $trace);
+        self::assertStringContainsString('php bin/deploy-extensions.php --force', $trace);
+    }
+
+    public function testPartialFailureFinalizesSuccessfulUpdatesAndSignalsFailure(): void
+    {
+        self::assertSame(1, $this->runSync(11, false, '--extensions'));
+        $trace = file_get_contents($this->root . '/trace');
+        self::assertStringContainsString('php bin/publish-extension-assets.php', $trace);
+        self::assertFileDoesNotExist($this->root . '/var/extensions/.pending-deploy');
+        self::assertSame(1, $this->runSync(1, false, '--extensions'));
+    }
+
+    private function runSync(int $extensionResult, bool $coreChanged = false, string ...$arguments): int
     {
         $environment = getenv();
         $environment['PATH'] = $this->root . '/commands:' . $environment['PATH'];
         $environment['FAKE_EXTENSION_RESULT'] = (string) $extensionResult;
         $environment['FAKE_REMOTE'] = $coreChanged ? 'new' : 'same';
-        $process = proc_open(['sh', $this->root . '/sync.sh'], [
+        $process = proc_open(['sh', $this->root . '/sync.sh', ...$arguments], [
             0 => ['file', '/dev/null', 'r'],
             1 => ['file', $this->root . '/output', 'a'],
             2 => ['file', $this->root . '/output', 'a'],

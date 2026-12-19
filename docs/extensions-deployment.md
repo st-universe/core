@@ -1,29 +1,20 @@
 # Extension-Deployment
 
-Konfiguration unter `extensions.<id>` in der nicht versionierten
-`config/config.json`. Module werden unabhängig von Composer geladen
-
-## Konfiguration
+Extensions unter `extensions.<id>` in `config/config.json` konfigurieren.
+Ein Beispiel steht in `config/extensions.deployment.example.json`
 
 | Feld | Bedeutung |
 | --- | --- |
-| `enabled` | Aktiviert Download und Registrierung |
-| `path` | Lokaler Checkout, alternativ zu `deployment` |
-| `deployment.repository` | Repository mit gültigem `module.php` |
-| `deployment.branch` | Zu verfolgender Remote-Branch |
-| `deployment.intervalSeconds` | Prüfintervall: Standard 300, Minimum 60 Sekunden |
-| `deployment.restartCommand` | Optionales Argument-Array für den Dienstneustart |
+| `enabled` | Extension aktivieren |
+| `path` | Lokaler Checkout als Alternative zu `deployment` |
+| `deployment.repository` | Git-URL mit nichtinteraktivem Zugriff |
+| `deployment.branch` | Zu verfolgender Branch |
+| `deployment.intervalSeconds` | Prüfintervall in Sekunden, Standard und Minimum 60 |
+| `deployment.restartCommand` | Optionale Argumentliste für den Dienstneustart |
 
-## Verhalten
+- `git fetch && ./sync.sh` prüft Core und Extensions im normalen Intervall
+- `git fetch && ./sync.sh --push` prüft Core und Extensions sofort
+- `./sync.sh --extensions` prüft nur die Extensions sofort
 
-`sync.sh` prüft aktivierte Module auch ohne Core-Änderung. Voraussetzung ist
-nichtinteraktiver Repository-Zugriff. Bei Downloadfehlern bleibt die installierte
-Version erhalten; ohne vorhandene Version wird das Modul übersprungen
-
-Module liegen unter `var/extensions/<id>/current` außerhalb des Webroots.
-Nur deklarierte Browserassets werden nach `src/Public/static/extensions` kopiert
-
-Updates führen Cache-Leerung, Datenbankmigrationen und Asset-Veröffentlichung aus.
-Aktivieren kann daher bereits beim nächsten Sync das Datenbankschema ändern.
-`restartCommand` läuft anschließend; ohne diesen Eintrag Dienste separat
-neu starten. Deaktivieren stoppt laufende Dienste nicht
+Updates verwenden den vorhandenen Checkout und können Datenbankmigrationen
+auslösen. Lokale Änderungen an versionierten Moduldateien blockieren das Update

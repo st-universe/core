@@ -26,6 +26,7 @@ final class ExtensionDeployer
                     $result['messages'][] = '[extensions] ' . $id . ' updated';
                 }
             } catch (Throwable $error) {
+                $result['failed'] = true;
                 $result['messages'][] = '[extensions] ' . $id . ' skipped: ' . $error->getMessage();
             }
         }

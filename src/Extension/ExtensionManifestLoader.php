@@ -22,6 +22,17 @@ final class ExtensionManifestLoader
             return self::$manifests[$resolvedFile];
         }
 
-        return self::$manifests[$resolvedFile] = require_once $resolvedFile;
+        return self::$manifests[$resolvedFile] = require $resolvedFile;
+    }
+
+    public static function forget(string $file): void
+    {
+        $resolvedFile = realpath($file);
+        if ($resolvedFile !== false) {
+            unset(self::$manifests[$resolvedFile]);
+            if (function_exists('opcache_invalidate')) {
+                opcache_invalidate($resolvedFile, true);
+            }
+        }
     }
 }

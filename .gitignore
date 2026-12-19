@@ -30,3 +30,4 @@ src/Public/static/extensions/
 var/extensions/
 
 src/Public/generated-assets/
+/dist/deployment.local/

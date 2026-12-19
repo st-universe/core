@@ -51,10 +51,24 @@ final class ExtensionAssetPublisher
             throw new RuntimeException('Invalid extension asset source');
         }
         $this->ensureDirectory(dirname($destination));
-        if (!copy($source, $destination)) {
-            throw new RuntimeException('Cannot publish extension asset');
+        $hash = hash_file('sha256', $source);
+        if ($hash === false) {
+            throw new RuntimeException('Cannot hash extension asset');
         }
-        return hash_file('sha256', $destination) ?: throw new RuntimeException('Cannot hash published extension asset');
+        if (is_file($destination) && hash_file('sha256', $destination) === $hash) {
+            return $hash;
+        }
+        $temp = $destination . '.' . bin2hex(random_bytes(8));
+        try {
+            if (!copy($source, $temp) || !rename($temp, $destination)) {
+                throw new RuntimeException('Cannot publish extension asset');
+            }
+        } finally {
+            if (is_file($temp)) {
+                unlink($temp);
+            }
+        }
+        return $hash;
     }
 
     private function path(string $id, string $name): string
@@ -72,7 +86,7 @@ final class ExtensionAssetPublisher
 
     private function ensureDirectory(string $directory): void
     {
-        if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
+        if (!is_dir($directory) && !mkdir($directory, 0o755, true) && !is_dir($directory)) {
             throw new RuntimeException('Cannot create extension asset directory');
         }
     }
