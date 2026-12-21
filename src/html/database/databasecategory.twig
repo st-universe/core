@@ -34,10 +34,7 @@
     <tr class="row{{ loop.index is odd ? 'odd' : '' }}">
         {% if data.wasDiscovered %}
         <td>
-            <a href="javascript:void(0);"
-                onclick="switchInnerContent('SHOW_ENTRY', 'Systemkarte', 'cat={{ CATEGORY.getId }}&ent={{ data.getId }}', 'database.php');">
-                {{ data.getDescription }}
-            </a>
+            {{ _self.entryLink(CATEGORY, data) }}
         </td>
         <td>{{ data.getDiscoveryDate|date('Y-m-d H:i:s') }}</td>
         {% else %}
@@ -49,6 +46,15 @@
 </table>
 {% endif %}
 {% endblock %}
+
+{% macro entryLink(category, entry) %}
+{% set params = 'cat=' ~ category.getId ~ '&ent=' ~ entry.getId %}
+<a href="database.php?SHOW_ENTRY=1&amp;{{ params }}"
+    onclick="if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+        switchInnerContent('SHOW_ENTRY', 'Datenbankeintrag: ' + this.innerHTML.trim(), '{{ params }}', this.pathname);
+        event.preventDefault();
+    }">{{ entry.getDescription }}</a>
+{% endmacro %}
 
 {% macro category_starsystems(CATEGORY, LAYERS, LAYERID) %}
 
@@ -79,10 +85,7 @@
         {% if data.wasDiscovered %}
         {% set system = data.getObject %}
         <td>
-            <a href="javascript:void(0);"
-                onclick="switchInnerContent('SHOW_ENTRY', 'Systemkarte', 'cat={{ CATEGORY.getId }}&ent={{ data.getId }}');">
-                {{ data.getDescription }}
-            </a>
+            {{ _self.entryLink(CATEGORY, data) }}
         </td>
         <td>
             {% if not system.isWormhole %}
@@ -127,10 +130,7 @@
     <tr class="row{{ loop.index is odd ? 'odd' : '' }}">
         {% if data.wasDiscovered %}
         <td>
-            <a href="javascript:void(0);"
-                onclick="switchInnerContent('SHOW_ENTRY', 'Systemkarte', 'cat={{ CATEGORY.getId }}&ent={{ data.getId }}');">
-                {{ data.getDescription }}
-            </a>
+            {{ _self.entryLink(CATEGORY, data) }}
         </td>
         <td>
             <span>{{ data.getObject.getLocation.getCx }}</span>|<span>{{ data.getObject.getLocation.getCy }}</span>
@@ -160,10 +160,7 @@
             <img src="assets/ships/{{ data.getObjectId }}.png" />
         </td>
         <td>
-            <a href="javascript:void(0);"
-                onclick="switchInnerContent('SHOW_ENTRY', 'Systemkarte', 'cat={{ CATEGORY.getId }}&ent={{ data.getId }}');">
-                {{ data.getDescription }}
-            </a>
+            {{ _self.entryLink(CATEGORY, data) }}
         </td>
         <td>{{ data.getDiscoveryDate|date('Y-m-d H:i:s') }}</td>
         {% else %}
@@ -196,10 +193,7 @@
             {% endif %}
         </td>
         <td>
-            <a href="javascript:void(0);"
-                onclick="switchInnerContent('SHOW_ENTRY', 'Systemkarte', 'cat={{ CATEGORY.getId }}&ent={{ data.getId }}');">
-                {{ data.getDescription }}
-            </a>
+            {{ _self.entryLink(CATEGORY, data) }}
         </td>
         <td>
             {% if data.getObject.isPlanet %}Planet{% endif %}
@@ -232,10 +226,7 @@
             <img src="assets/map/systemtypes/{{ data.getObjectId }}.png" />
         </td>
         <td>
-            <a href="javascript:void(0);"
-                onclick="switchInnerContent('SHOW_ENTRY', 'Systemkarte', 'cat={{ CATEGORY.getId }}&ent={{ data.getId }}');">
-                {{ data.getDescription }}
-            </a>
+            {{ _self.entryLink(CATEGORY, data) }}
         </td>
         <td>{{ data.getDiscoveryDate|date('Y-m-d H:i:s') }}</td>
         {% else %}
@@ -274,10 +265,7 @@
     <tr class="row{{ loop.index is odd ? 'odd' : '' }}">
         {% if data.wasDiscovered %}
         <td>
-            <a href="javascript:void(0);"
-                onclick="switchInnerContent('SHOW_ENTRY', 'Systemkarte', 'cat={{ CATEGORY.getId }}&ent={{ data.getId }}', 'database.php');">
-                {{ data.getDescription }}
-            </a>
+            {{ _self.entryLink(CATEGORY, data) }}
         </td>
         <td>{{ data.getDiscoveryDate|date('Y-m-d H:i:s') }}</td>
         {% else %}

@@ -191,6 +191,11 @@ final class ShowDatabaseEntry implements ViewControllerInterface
                     return;
                 }
 
+                $game->setTemplateVar('RUMP', $rump);
+                if ($rump->getIsNpc()) {
+                    return;
+                }
+
                 if ($rump->isStation()) {
                     $plan = $this->spacecraftBuildplanRepository->getStationBuildplanByRump($rump->getId());
                     $game->setTemplateVar('PLAN', $plan);
@@ -230,7 +235,6 @@ final class ShowDatabaseEntry implements ViewControllerInterface
                     }
                 }
 
-                $game->setTemplateVar('RUMP', $rump);
                 $game->setTemplateVar(
                     'MAX_CREW_COUNT',
                     $this->shipCrewCalculator->getMaxCrewCountByRump($rump)
