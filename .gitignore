@@ -2,6 +2,7 @@ data/Makefile
 src/Public/avatare
 src/Public/npcawards
 src/Public/sites
+src/html/index/datenschutz.twig
 src/html/index/meta.twig
 *.po~
 docu/de/_build/*

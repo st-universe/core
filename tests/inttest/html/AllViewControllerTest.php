@@ -15,6 +15,9 @@ use Stu\Module\Control\ViewControllerInterface;
 use Stu\Orm\Repository\UserRepositoryInterface;
 use Stu\StubGameComponentsTrait;
 use Stu\TwigTestCase;
+use Twig\Environment;
+use Twig\Loader\ArrayLoader;
+use Twig\Loader\ChainLoader;
 
 class AllViewControllerTest extends TwigTestCase
 {
@@ -112,12 +115,28 @@ class AllViewControllerTest extends TwigTestCase
             $this->expectException(AccessViolationException::class);
         }
 
-        $this->renderSnapshot(
-            $this->getUserId($key),
-            Init::getContainer()
-                ->getDefinedImplementationsOf(ViewControllerInterface::class, true)->get($key),
-            $vars
-        );
+        $controller = Init::getContainer()
+            ->getDefinedImplementationsOf(ViewControllerInterface::class, true)->get($key);
+        if ($key !== 'INDEX_VIEWS-SHOW_INFOS') {
+            $this->renderSnapshot($this->getUserId($key), $controller, $vars);
+            return;
+        }
+
+        $twig = $this->getContainer()->get(Environment::class);
+        $loader = $twig->getLoader();
+        if ($loader->exists('html/index/datenschutz.twig')) {
+            $default = $loader->getSourceContext('html/index/datenschutz.dist.twig')->getCode();
+            $twig->setLoader(new ChainLoader([
+                new ArrayLoader(['html/index/datenschutz.twig' => $default]),
+                $loader
+            ]));
+        }
+
+        try {
+            $this->renderSnapshot($this->getUserId($key), $controller, $vars);
+        } finally {
+            $twig->setLoader($loader);
+        }
     }
 
     private function getUserId(string $key): int
