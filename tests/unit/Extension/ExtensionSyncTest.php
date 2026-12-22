@@ -103,6 +103,42 @@ final class ExtensionSyncTest extends StuTestCase
         self::assertFileDoesNotExist($this->root . '/var/extensions/.pending-deploy');
     }
 
+    public function testRewrittenDevWithEquivalentChangesDeploysTheExactUpstreamOnce(): void
+    {
+        $this->prepareRewrittenBranch('dev');
+        self::assertSame(0, $this->runSync(0, false, '--push'));
+        self::assertSame($this->git('rev-parse', 'origin/dev'), $this->git('rev-parse', 'HEAD'));
+        self::assertSame('updated', file_get_contents($this->root . '/version'));
+        self::assertSame(0, $this->runSync(0));
+        $trace = file_get_contents($this->root . '/trace');
+        self::assertSame(1, substr_count($trace, 'make init-production'));
+        self::assertSame(1, substr_count($trace, 'make migrateDatabase'));
+        self::assertStringNotContainsString('sendmail', $trace);
+    }
+
+    public function testRewrittenMasterStillRequiresFastForward(): void
+    {
+        $this->prepareRewrittenBranch('master');
+        $this->assertUpdateBlocked();
+    }
+
+    public function testRewrittenDevPreservesServerOnlyCommits(): void
+    {
+        $this->prepareRewrittenBranch('dev');
+        file_put_contents($this->root . '/version', 'local');
+        $this->git('commit', '-am', 'Server only');
+        $this->assertUpdateBlocked();
+    }
+
+    public function testRewrittenDevPreservesUncommittedChangesEvenWithAutostashEnabled(): void
+    {
+        $this->prepareRewrittenBranch('dev');
+        $this->git('config', 'rebase.autoStash', 'true');
+        file_put_contents($this->root . '/version', 'local');
+        $this->assertUpdateBlocked();
+        self::assertSame('local', file_get_contents($this->root . '/version'));
+    }
+
     public function testFailedFinalizationIsRetriedEvenWithoutAnotherDownload(): void
     {
         touch($this->root . '/fail-migration');
@@ -151,6 +187,44 @@ final class ExtensionSyncTest extends StuTestCase
         self::assertStringContainsString('php bin/publish-extension-assets.php', $trace);
         self::assertFileDoesNotExist($this->root . '/var/extensions/.pending-deploy');
         self::assertSame(1, $this->runSync(1, false, '--extensions'));
+    }
+
+    private function git(string ...$arguments): string
+    {
+        return (new ExtensionProcess())(
+            ['git', '-c', 'core.hooksPath=/dev/null', '-c', 'user.name=STU test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgSign=false', ...$arguments],
+            $this->root
+        );
+    }
+
+    private function prepareRewrittenBranch(string $branch): void
+    {
+        unlink($this->root . '/commands/git');
+        $this->git('init', '-b', $branch);
+        $this->git('remote', 'add', 'origin', '.');
+        $this->git('add', 'sync.sh');
+        $this->git('commit', '-m', 'Initial');
+        file_put_contents($this->root . '/version', 'shared');
+        $this->git('add', 'version');
+        $this->git('commit', '-m', 'Original');
+        $this->git('checkout', '-b', 'rewritten');
+        $this->git('commit', '--amend', '-m', 'Rewritten');
+        file_put_contents($this->root . '/version', 'updated');
+        $this->git('commit', '-am', 'Next update');
+        $this->git('update-ref', 'refs/remotes/origin/' . $branch, 'HEAD');
+        $this->git('checkout', $branch);
+        $this->git('branch', '--set-upstream-to=origin/' . $branch);
+    }
+
+    private function assertUpdateBlocked(): void
+    {
+        $before = $this->git('rev-parse', 'HEAD');
+        self::assertSame(1, $this->runSync(0, false, '--push'));
+        self::assertSame($before, $this->git('rev-parse', 'HEAD'));
+        $trace = file_get_contents($this->root . '/trace');
+        self::assertStringContainsString('sendmail', $trace);
+        self::assertStringNotContainsString('make ', $trace);
+        self::assertDirectoryDoesNotExist($this->root . '/.git/rebase-merge');
     }
 
     private function runSync(int $extensionResult, bool $coreChanged = false, string ...$arguments): int

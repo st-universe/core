@@ -23,12 +23,27 @@ send_mail () {
    sendmail "$recipient" < syncFailure.mail
 }
 
+update_core () {
+    if git merge-base --is-ancestor "$LOCAL" "$REMOTE"; then
+        git merge --ff-only "$REMOTE"
+        return
+    fi
+
+    [ "$(git symbolic-ref --quiet HEAD)" = refs/heads/dev ] || return 1
+    [ "$(git rev-parse --symbolic-full-name "$UPSTREAM")" = refs/remotes/origin/dev ] || return 1
+    if [ "$(git rev-list --left-only --cherry-pick --count "$LOCAL...$REMOTE")" != 0 ]; then
+        echo "Failure: dev contains changes missing from origin/dev" >&2
+        return 1
+    fi
+
+    git rebase --no-autostash "$REMOTE"
+}
+
 if [ "$LOCAL" != "$REMOTE" ]; then
     echo "git: need to pull"
 
-    git merge-base --is-ancestor "$LOCAL" "$REMOTE" && git merge --ff-only "$REMOTE"
-    if [ $? -eq 0 ]; then
-  	echo "Success: pulled from git"
+    if update_core; then
+        echo "Success: pulled from git"
     else
         echo "Failure: Could not pull from git. Script failed" >&2
         send_mail
