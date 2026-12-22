@@ -1,6 +1,6 @@
 {% set isNpcRump = RUMP is defined and RUMP and RUMP.getIsNpc %}
 {% set entryMedia %}
-	{% if RUMP is defined and RUMP and (not isNpcRump or IS_ADMIN) %}
+	{% if RUMP is defined and RUMP and (not isNpcRump or IS_ADMIN or (IS_NPC and not RUMP.isStation)) %}
 		{% for template in EXTENSIONS.templates('database.rump.media') %}
 			{% include template %}
 		{% endfor %}

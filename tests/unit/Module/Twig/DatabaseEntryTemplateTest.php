@@ -46,7 +46,7 @@ final class DatabaseEntryTemplateTest extends StuTestCase
         }
     }
 
-    public function testNpcRumpsOnlyShowEnabledMediaToAdminsWithoutADetailsColumn(): void
+    public function testNpcShipMediaIsVisibleToAdminsAndNpcsWithoutADetailsColumn(): void
     {
         $twig = new Environment(new ChainLoader([
             new FilesystemLoader(__DIR__ . '/../../../../src'),
@@ -63,17 +63,26 @@ final class DatabaseEntryTemplateTest extends StuTestCase
         $entry = $twig->load('html/database/databaseEntry.twig');
         $vars = [
             'ENTRY' => ['getTypeObject' => ['getMacro' => 'shiprump']],
-            'RUMP' => ['getId' => 42, 'getIsNpc' => true]
+            'RUMP' => ['getId' => 42, 'getIsNpc' => true, 'isStation' => false]
         ];
-        self::assertSame('', trim($entry->render($vars + ['IS_ADMIN' => false, 'enabled' => true])));
-        self::assertSame('', trim($entry->render($vars + ['IS_ADMIN' => true, 'enabled' => false])));
-        $html = $entry->render($vars + ['IS_ADMIN' => true, 'enabled' => true]);
-        $document = HTMLDocument::createFromString($html, LIBXML_NOERROR);
-        self::assertCount(1, $document->querySelectorAll('.database-rump-layout > *'));
-        self::assertSame('42', $document->querySelector('.database-rump-layout > figure')->textContent);
-        self::assertCount(0, $document->querySelectorAll('table'));
+        $admin = ['IS_ADMIN' => true, 'IS_NPC' => false];
+        $npc = ['IS_ADMIN' => false, 'IS_NPC' => true];
+        $player = ['IS_ADMIN' => false, 'IS_NPC' => false];
+        self::assertSame('', trim($entry->render($vars + $player + ['enabled' => true])));
+        foreach ([$admin, $npc] as $role) {
+            self::assertSame('', trim($entry->render($vars + $role + ['enabled' => false])));
+            $html = $entry->render($vars + $role + ['enabled' => true]);
+            $document = HTMLDocument::createFromString($html, LIBXML_NOERROR);
+            self::assertCount(1, $document->querySelectorAll('.database-rump-layout > *'));
+            self::assertSame('42', $document->querySelector('.database-rump-layout > figure')->textContent);
+            self::assertCount(0, $document->querySelectorAll('table'));
+        }
 
         $vars['RUMP']['getIsNpc'] = false;
-        self::assertStringContainsString('Rumpfdetails', $entry->render($vars + ['IS_ADMIN' => false]));
+        self::assertStringContainsString('Rumpfdetails', $entry->render($vars + $player));
+        $vars['RUMP']['getIsNpc'] = true;
+        $vars['RUMP']['isStation'] = true;
+        self::assertSame('', trim($entry->render($vars + $npc + ['enabled' => true])));
+        self::assertStringContainsString('<figure>42</figure>', $entry->render($vars + $admin + ['enabled' => true]));
     }
 }
