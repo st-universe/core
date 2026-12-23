@@ -16,6 +16,7 @@ use Stu\Module\PlayerSetting\Lib\UserConstants;
 use Stu\Module\PlayerSetting\Lib\UserStateEnum;
 use Stu\Module\Spacecraft\Lib\SpacecraftWrapperInterface;
 use Stu\Orm\Entity\AwayMission;
+use Stu\Orm\Entity\BuildingCommodity;
 use Stu\Orm\Entity\Colony;
 use Stu\Orm\Entity\ColonyChangeable;
 use Stu\Orm\Entity\ColonyClass;
@@ -25,6 +26,7 @@ use Stu\Orm\Entity\Location;
 use Stu\Orm\Entity\Map;
 use Stu\Orm\Entity\MapRegionSettlement;
 use Stu\Orm\Entity\PirateWrath;
+use Stu\Orm\Entity\PlanetField;
 use Stu\Orm\Entity\Spacecraft;
 use Stu\Orm\Entity\StarSystem;
 use Stu\Orm\Entity\StarSystemMap;
@@ -249,29 +251,24 @@ final class ColonyRepository extends EntityRepository implements ColonyRepositor
     #[\Override]
     public function getColoniesProductionNetWorth(): array
     {
-        $rsm = new ResultSetMapping();
-        $rsm->addScalarResult('user_id', 'user_id', 'integer');
-        $rsm->addScalarResult('commodity_id', 'commodity_id', 'integer');
-        $rsm->addScalarResult('sum', 'sum', 'integer');
-
         return $this->getEntityManager()
-            ->createNativeQuery(
-                'SELECT c.user_id, bc.commodity_id, SUM(bc.count) AS sum
-                FROM stu_colony c
-                JOIN stu_colonies_fielddata cf
-                ON cf.colony_id = c.id
-                JOIN stu_buildings_commodity bc
-                ON cf.buildings_id = bc.buildings_id
-                JOIN stu_commodity co
-                ON bc.commodity_id = co.id
-                WHERE co.type = :typeStandard
-                AND co.name != \'Latinum\'
-                AND bc.count > 0
-                AND cf.aktiv = 1
-                GROUP BY c.user_id, bc.commodity_id',
-                $rsm
-            )
-            ->setParameters(['typeStandard' => CommodityTypeConstants::COMMODITY_TYPE_STANDARD])
+            ->createQuery(sprintf(
+                'SELECT col.user_id AS user_id, bc.commodity_id AS commodity_id, %s AS sum
+                FROM %s f
+                JOIN f.colony col
+                JOIN %s bc WITH bc.building = f.building
+                JOIN bc.commodity c
+                WHERE c.type = :typeStandard AND c.id != :latinum
+                AND bc.count > 0 AND f.aktiv = 1
+                GROUP BY col.user_id, bc.commodity_id',
+                BuildingProductionSum::expression(),
+                PlanetField::class,
+                BuildingCommodity::class
+            ))
+            ->setParameters([
+                'typeStandard' => CommodityTypeConstants::COMMODITY_TYPE_STANDARD,
+                'latinum' => CommodityTypeConstants::COMMODITY_LATINUM
+            ])
             ->getResult();
     }
 

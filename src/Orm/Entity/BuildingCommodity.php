@@ -12,6 +12,7 @@ use Doctrine\ORM\Mapping\Index;
 use Doctrine\ORM\Mapping\JoinColumn;
 use Doctrine\ORM\Mapping\ManyToOne;
 use Doctrine\ORM\Mapping\Table;
+use Stu\Component\Colony\Commodity\ChristmasProductionBonus;
 use Stu\Orm\Repository\BuildingCommodityRepository;
 
 #[Table(name: 'stu_buildings_commodity')]
@@ -72,7 +73,7 @@ class BuildingCommodity
 
     public function getAmount(): int
     {
-        return $this->count;
+        return ChristmasProductionBonus::apply($this->commodity_id, $this->count);
     }
 
     public function setAmount(int $amount): BuildingCommodity

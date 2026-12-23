@@ -51,6 +51,7 @@ final class CommodityTypeConstants
     public const int COMMODITY_KELBONIUM_GAS = 72;
     public const int COMMODITY_DURANIUM = 21;
     public const int COMMODITY_LATINUM = 50;
+    public const int COMMODITY_LIQUID_LATINUM = 51;
     public const int COMMODITY_MICRO_PHOTON_TORPEDO = 81;
     public const int COMMODITY_LIGHT_PHOTON_TORPEDO = 82;
     public const int COMMODITY_PHOTON_TORPEDO = 83;

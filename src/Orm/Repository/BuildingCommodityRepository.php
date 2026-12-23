@@ -10,7 +10,11 @@ use Stu\Component\Colony\ColonyFunctionManager;
 use Stu\Lib\Colony\PlanetFieldHostInterface;
 use Stu\Module\Commodity\CommodityTypeConstants;
 use Stu\Orm\Entity\BuildingCommodity;
+use Stu\Orm\Entity\Colony;
 use Stu\Orm\Entity\ColonyClass;
+use Stu\Orm\Entity\Commodity;
+use Stu\Orm\Entity\PlanetCommodity;
+use Stu\Orm\Entity\PlanetField;
 use Stu\Orm\Entity\User;
 
 /**
@@ -38,11 +42,11 @@ final class BuildingCommodityRepository extends EntityRepository implements Buil
             ->createNativeQuery(
                 sprintf(
                     'WITH production_data AS (
-                        SELECT c.commodity_id, SUM(c.count) AS production
+                        SELECT bc.commodity_id, %s AS production
                         FROM stu_colonies_fielddata b
-                        JOIN stu_buildings_commodity c ON c.buildings_id = b.buildings_id
+                        JOIN stu_buildings_commodity bc ON bc.buildings_id = b.buildings_id
                         WHERE b.%s = :hostId AND b.aktiv = :state
-                        GROUP BY c.commodity_id
+                        GROUP BY bc.commodity_id
                     ),
                     planet_class_data AS (
                         SELECT commodity_id, count
@@ -58,6 +62,7 @@ final class BuildingCommodityRepository extends EntityRepository implements Buil
                     LEFT JOIN planet_class_data pcd ON pcd.commodity_id = a.id
                     WHERE COALESCE(p.production, 0) != 0 OR COALESCE(pcd.count, 0) != 0
                     ORDER BY a.sort ASC',
+                    BuildingProductionSum::expression(),
                     $host->getHostType()->getPlanetFieldHostColumnIdentifier()
                 ),
                 $rsm
@@ -73,25 +78,27 @@ final class BuildingCommodityRepository extends EntityRepository implements Buil
     #[\Override]
     public function getProductionSumForAllUserColonies(User $user): iterable
     {
-        $rsm = new ResultSetMapping();
-        $rsm->addScalarResult('commodity_id', 'commodity_id', 'integer');
-        $rsm->addScalarResult('amount', 'amount', 'integer');
-        $rsm->addScalarResult('commodity_name', 'commodity_name');
+        $amount = BuildingProductionSum::expression() . ' + COALESCE(MAX(pc.count), 0)';
 
         return $this->getEntityManager()
-            ->createNativeQuery(
-                'SELECT a.id as commodity_id, a.name as commodity_name, SUM(c.count) + COALESCE(MAX(d.count),0) as amount
-                FROM stu_commodity a
-                    LEFT JOIN stu_colony col ON col.user_id = :userId
-                    LEFT JOIN stu_colonies_fielddata b ON b.colony_id = col.id AND b.aktiv = :state
-                    LEFT JOIN stu_buildings_commodity c ON c.commodity_id = a.id AND c.buildings_id = b.buildings_id
-                    LEFT JOIN stu_planets_commodity d ON d.commodity_id = a.id AND d.planet_classes_id = col.colonies_classes_id
-                WHERE a.type = :commodityType
-                GROUP BY a.id
-                HAVING SUM(c.count) + COALESCE(MAX(d.count),0) != 0
-                ORDER BY a.sort ASC',
-                $rsm
-            )
+            ->createQuery(sprintf(
+                'SELECT c.id AS commodity_id, c.name AS commodity_name, %1$s AS amount
+                FROM %2$s c
+                JOIN %3$s col WITH col.user_id = :userId
+                LEFT JOIN %4$s f WITH f.colony = col AND f.aktiv = :state
+                LEFT JOIN %5$s bc WITH bc.commodity = c AND bc.building = f.building
+                LEFT JOIN %6$s pc WITH pc.commodity_id = c.id AND pc.planet_classes_id = col.colonies_classes_id
+                WHERE c.type = :commodityType
+                GROUP BY c.id, c.name, c.sort
+                HAVING %1$s != 0
+                ORDER BY c.sort ASC',
+                $amount,
+                Commodity::class,
+                Colony::class,
+                PlanetField::class,
+                BuildingCommodity::class,
+                PlanetCommodity::class
+            ))
             ->setParameters([
                 'state' => ColonyFunctionManager::STATE_ENABLED,
                 'commodityType' => CommodityTypeConstants::COMMODITY_TYPE_STANDARD,
@@ -103,25 +110,17 @@ final class BuildingCommodityRepository extends EntityRepository implements Buil
     #[\Override]
     public function getProductionByCommodityAndUser(int $commodityId, User $user): int
     {
-        $rsm = new ResultSetMapping();
-        $rsm->addScalarResult('gc', 'gc', 'integer');
-
-        return (int) $this->getEntityManager()->createNativeQuery(
-            'SELECT SUM(c.count) as gc
-            FROM stu_colony d
-            LEFT JOIN stu_colonies_fielddata b
-                ON b.colony_id = d.id
-                AND b.aktiv = :state
-            LEFT JOIN stu_buildings_commodity c
-                ON c.buildings_id = b.buildings_id
-            LEFT JOIN stu_commodity a
-                ON c.commodity_id = a.id
-            WHERE d.user_id = :userId
-                AND a.id = :commodityId
-                AND c.count != 0',
-            $rsm
-        )->setParameters([
-            'state' => 1,
+        return (int) $this->getEntityManager()->createQuery(sprintf(
+            'SELECT %s
+            FROM %s f
+            JOIN f.colony col
+            JOIN %s bc WITH bc.building = f.building
+            WHERE col.user_id = :userId AND f.aktiv = :state AND bc.commodity_id = :commodityId',
+            BuildingProductionSum::expression(),
+            PlanetField::class,
+            BuildingCommodity::class
+        ))->setParameters([
+            'state' => ColonyFunctionManager::STATE_ENABLED,
             'userId' => $user->getId(),
             'commodityId' => $commodityId
         ])->getSingleScalarResult();
