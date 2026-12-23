@@ -36,14 +36,17 @@
             <img src="assets/ships/6501.png" />
         </td>
         <td>
-            <a href="javascript:void(0);"
-                onclick="switchInnerContent('SHOW_ENTRY', 'Systemkarte', 'cat=1&ent=6501001');">
-                Aerie
-            </a>
+            <a href="database.php?SHOW_ENTRY=1&amp;cat=1&amp;ent=6501001"
+    onclick="if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+        switchInnerContent('SHOW_ENTRY', 'Datenbankeintrag: ' + this.innerHTML.trim(), 'cat=1&amp;ent=6501001', this.pathname);
+        event.preventDefault();
+    }">Aerie</a>
+
         </td>
         <td>2024-11-21 18:37:08</td>
             </tr>
     </table>
+
 
 
 

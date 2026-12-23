@@ -32,6 +32,7 @@ final class BorgAssimilationImageTest extends StuTestCase
         ]));
         $twig->addFunction(new TwigFunction('isBorgSphere', static fn (): bool => false));
         $twig->addFunction(new TwigFunction('canAttackTarget', static fn (): bool => false));
+        $twig->addFunction(new TwigFunction('canAssimilateTarget', static fn (): bool => false));
         $twig->addFilter(new TwigFilter('bbcode', static fn (string $text): string => $text));
         $twig->addFilter(new TwigFilter('bbcode2txt', static fn (string $text): string => $text));
         $ship = new Ship()->setRump(new SpacecraftRump()->setId(4203)->setName('K\'t\'inga'));

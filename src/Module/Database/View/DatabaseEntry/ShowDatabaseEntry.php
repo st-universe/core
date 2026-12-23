@@ -140,21 +140,12 @@ final class ShowDatabaseEntry implements ViewControllerInterface
                             $cx = $field->getCx();
                             $cy = $field->getCy();
 
-                            if ($cx < $minX) {
-                                $minX = $cx;
-                            }
-                            if ($cx > $maxX) {
-                                $maxX = $cx;
-                            }
-                            if ($cy < $minY) {
-                                $minY = $cy;
-                            }
-                            if ($cy > $maxY) {
-                                $maxY = $cy;
-                            }
+                            $minX = min($minX, $cx);
+                            $maxX = max($maxX, $cx);
+                            $minY = min($minY, $cy);
+                            $maxY = max($maxY, $cy);
                         }
 
-                        $layer = $mapFields[0]->getLayer();
                         $layerWidth = $layer !== null ? $layer->getWidth() : 0;
                         $layerHeight = $layer !== null ? $layer->getHeight() : 0;
 
