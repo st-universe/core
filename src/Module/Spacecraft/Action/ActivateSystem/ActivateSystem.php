@@ -24,6 +24,11 @@ final class ActivateSystem implements ActionControllerInterface
         $context->setView(ShowSpacecraft::VIEW_IDENTIFIER);
         $type = SpacecraftSystemTypeEnum::getByName(request::getStringFatal('type'));
 
+        if ($type === SpacecraftSystemTypeEnum::GRAVITON_PULSE_EMITTER || $type === SpacecraftSystemTypeEnum::PLANETARY_SCANNER) {
+            $context->getInfo()->addInformation('Wähle zuerst ein Ziel in den Systemeinstellungen aus');
+            return;
+        }
+
         if (request::getInt('isfleet')) {
             $this->helper->activateFleet(
                 request::getIntFatal('id'),

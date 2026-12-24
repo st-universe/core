@@ -300,6 +300,8 @@ use Stu\Module\Spacecraft\View\ShowSpacecraftDetails\ShowSpacecraftDetails;
 use Stu\Module\Spacecraft\View\ShowSpacecraftStorage\ShowSpacecraftStorage;
 use Stu\Module\Spacecraft\View\ShowSystemSettings\AggregrationSystemSettings;
 use Stu\Module\Spacecraft\View\ShowSystemSettings\BussardCollectorSystemSettings;
+use Stu\Module\Spacecraft\View\ShowSystemSettings\GravitonPulseEmitterSystemSettings;
+use Stu\Module\Spacecraft\View\ShowSystemSettings\PlanetaryScannerSystemSettings;
 use Stu\Module\Spacecraft\View\ShowSystemSettings\ShowSystemSettings;
 use Stu\Module\Spacecraft\View\ShowSystemSettings\SubspaceSensorSystemSettings;
 use Stu\Module\Spacecraft\View\ShowSystemSettings\SystemSettingsProviderInterface;
@@ -478,6 +480,8 @@ return [
         SpacecraftSystemTypeEnum::AGGREGATION_SYSTEM->value => autowire(AggregrationSystemSettings::class),
         SpacecraftSystemTypeEnum::BUSSARD_COLLECTOR->value => autowire(BussardCollectorSystemSettings::class),
         SpacecraftSystemTypeEnum::THOLIAN_WEB->value => autowire(WebEmitterSystemSettings::class),
+        SpacecraftSystemTypeEnum::GRAVITON_PULSE_EMITTER->value => autowire(GravitonPulseEmitterSystemSettings::class),
+        SpacecraftSystemTypeEnum::PLANETARY_SCANNER->value => autowire(PlanetaryScannerSystemSettings::class),
         SpacecraftSystemTypeEnum::SUBSPACE_SCANNER->value => autowire(SubspaceSensorSystemSettings::class),
         SpacecraftSystemTypeEnum::WARPCORE_CHARGE_TRANSFER->value => autowire(WarpcoreChargeTransferSystemSettings::class)
     ],

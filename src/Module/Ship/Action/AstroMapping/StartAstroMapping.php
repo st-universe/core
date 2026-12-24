@@ -37,22 +37,20 @@ final class StartAstroMapping implements ActionControllerInterface
             request::indInt('id'),
             $userId
         );
-        $message = '';
         $ship = $wrapper->get();
         $entry = $this->astroEntryLib->getAstroEntryByShipLocation($ship, false);
         if ($entry === null || $entry->getState() !== AstronomicalMappingStateEnum::MEASURED) {
             return;
         }
 
-        if ($ship->getSystem() != null) {
-            $message = 'des Systems';
-        }
-
-        if ($ship->getMap() != null) {
-            $message = 'der Region';
-        }
+        $message = $ship->getSystem() === null ? 'der Region' : 'des Systems';
 
         if (!$ship->hasEnoughCrew($context)) {
+            return;
+        }
+
+        if ($ship->getState() === SpacecraftStateEnum::PLANETARY_SCAN) {
+            $context->getInfo()->addInformation('Das Schiff führt bereits einen Oberflächenscan durch');
             return;
         }
 

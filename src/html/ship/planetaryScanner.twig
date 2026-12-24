@@ -1,0 +1,33 @@
+<table class="tcal">
+    {% if SCAN %}
+    <tr>
+        <td colspan="3">
+            Oberflächenscan von {{ COLONIES[SCAN.colonyId].getName|default('Kolonie ' ~ SCAN.colonyId)|bbcode }}
+            bis {{ SCAN.finishTime|stuDateTime }}
+        </td>
+    </tr>
+    <tr>
+        <td colspan="3">
+            <a href="javascript:void(0);" onclick="actionToInnerContent('B_DEACTIVATE_SYSTEM', 'id={{ WRAPPER.get.getId }}&type=PLANETARY_SCANNER&sstr={{ SESSIONSTRING }}');">
+                Scan abbrechen
+            </a>
+        </td>
+    </tr>
+    {% else %}
+    <tr><th>Kolonie</th><th>Position</th><th></th></tr>
+    {% for colony in COLONIES %}
+    <tr>
+        <td class="break-word">{{ colony.getName|bbcode }}</td>
+        <td>{{ colony.getStarsystemMap.getSx }}|{{ colony.getStarsystemMap.getSy }}</td>
+        <td>
+            <form action="ship.php" method="post" onsubmit="closeAjaxWindow();">
+                <input type="hidden" name="id" value="{{ WRAPPER.get.getId }}" />
+                <input type="hidden" name="sstr" value="{{ SESSIONSTRING }}" />
+                <input type="hidden" name="colonyid" value="{{ colony.getId }}" />
+                <input type="submit" class="button" name="B_START_PLANETARY_SCAN" value="Oberflächenscan starten" />
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+    {% endif %}
+</table>

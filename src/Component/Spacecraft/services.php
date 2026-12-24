@@ -44,12 +44,14 @@ use Stu\Component\Spacecraft\System\Type\DeflectorShipSystem;
 use Stu\Component\Spacecraft\System\Type\EnergyWeaponShipSystem;
 use Stu\Component\Spacecraft\System\Type\EpsShipSystem;
 use Stu\Component\Spacecraft\System\Type\FusionReactorShipSystem;
+use Stu\Component\Spacecraft\System\Type\GravitonPulseEmitterShipSystem;
 use Stu\Component\Spacecraft\System\Type\HullShipSystem;
 use Stu\Component\Spacecraft\System\Type\ImpulseDriveShipSystem;
 use Stu\Component\Spacecraft\System\Type\LifeSupportShipSystem;
 use Stu\Component\Spacecraft\System\Type\LongRangeScannerShipSystem;
 use Stu\Component\Spacecraft\System\Type\MatrixScannerShipSystem;
 use Stu\Component\Spacecraft\System\Type\NearFieldScannerShipSystem;
+use Stu\Component\Spacecraft\System\Type\PlanetaryScannerShipSystem;
 use Stu\Component\Spacecraft\System\Type\ProjectileWeaponShipSystem;
 use Stu\Component\Spacecraft\System\Type\RPGShipSystem;
 use Stu\Component\Spacecraft\System\Type\ShieldShipSystem;
@@ -114,6 +116,8 @@ return [
             SpacecraftSystemTypeEnum::TRANSWARP_COIL->value => autowire(TranswarpCoilShipSystem::class),
             SpacecraftSystemTypeEnum::TRACKER->value => autowire(TrackerShipSystem::class),
             SpacecraftSystemTypeEnum::THOLIAN_WEB->value => autowire(WebEmitterShipSystem::class),
+            SpacecraftSystemTypeEnum::GRAVITON_PULSE_EMITTER->value => autowire(GravitonPulseEmitterShipSystem::class),
+            SpacecraftSystemTypeEnum::PLANETARY_SCANNER->value => autowire(PlanetaryScannerShipSystem::class),
             SpacecraftSystemTypeEnum::BUSSARD_COLLECTOR->value => autowire(BussardCollectorShipSystem::class),
             SpacecraftSystemTypeEnum::AGGREGATION_SYSTEM->value => autowire(AggregationSystemShipSystem::class),
             SpacecraftSystemTypeEnum::RPG_MODULE->value => autowire(RPGShipSystem::class),

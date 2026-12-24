@@ -10,6 +10,7 @@ use Stu\Component\Spacecraft\Repair\CancelRepairInterface;
 use Stu\Component\Spacecraft\SpacecraftAlertStateEnum;
 use Stu\Component\Spacecraft\SpacecraftStateEnum;
 use Stu\Component\Spacecraft\System\Exception\InsufficientEnergyException;
+use Stu\Component\Spacecraft\System\SpacecraftSystemTypeEnum;
 use Stu\Module\Ship\Lib\AstroEntryLibInterface;
 use Stu\Module\Ship\Lib\ShipWrapperInterface;
 use Stu\Module\Ship\Lib\TholianWebUtilInterface;
@@ -41,11 +42,10 @@ final class SpacecraftStateChanger implements SpacecraftStateChangerInterface
             return;
         }
 
-        //repair stuff
         if ($currentState->isRepairState()) {
             $this->cancelRepair->cancelRepair($ship);
-        } elseif ($currentState === SpacecraftStateEnum::ASTRO_FINALIZING) {
-            $this->astroEntryLib->cancelAstroFinalizing($wrapper);
+        } elseif ($currentState->isScanning()) {
+            $this->cancelScan($wrapper, $currentState);
         } elseif ($currentState === SpacecraftStateEnum::RETROFIT && $ship instanceof Ship) {
             $this->cancelRetrofit->cancelRetrofit($ship);
         } elseif ($currentState === SpacecraftStateEnum::WEB_SPINNING && $wrapper instanceof ShipWrapperInterface) {
@@ -61,6 +61,15 @@ final class SpacecraftStateChanger implements SpacecraftStateChangerInterface
         }
 
         $ship->getCondition()->setState($newState);
+    }
+
+    private function cancelScan(SpacecraftWrapperInterface $wrapper, SpacecraftStateEnum $state): void
+    {
+        if ($state === SpacecraftStateEnum::ASTRO_FINALIZING) {
+            $this->astroEntryLib->cancelAstroFinalizing($wrapper);
+        } else {
+            $wrapper->getSpacecraftSystemManager()->deactivate($wrapper, SpacecraftSystemTypeEnum::PLANETARY_SCANNER, true);
+        }
     }
 
     #[\Override]

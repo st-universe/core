@@ -6,6 +6,7 @@ namespace Stu\Module\Ship\Lib;
 
 use Stu\Component\Spacecraft\System\Data\AstroLaboratorySystemData;
 use Stu\Component\Spacecraft\System\Data\BussardCollectorSystemData;
+use Stu\Component\Spacecraft\System\Data\PlanetaryScannerSystemData;
 use Stu\Component\Spacecraft\System\Data\TrackerSystemData;
 use Stu\Component\Spacecraft\System\Data\WebEmitterSystemData;
 use Stu\Module\Spacecraft\Lib\SpacecraftWrapperInterface;
@@ -32,4 +33,6 @@ interface ShipWrapperInterface extends SpacecraftWrapperInterface
     public function getWebEmitterSystemData(): ?WebEmitterSystemData;
 
     public function getAstroLaboratorySystemData(): ?AstroLaboratorySystemData;
+
+    public function getPlanetaryScannerSystemData(): ?PlanetaryScannerSystemData;
 }

@@ -44,46 +44,52 @@ enum SpacecraftSystemTypeEnum: int
     case AGGREGATION_SYSTEM = 32;
     case WARPDRIVE_BOOSTER = 33;
     case WARPCORE_CHARGE_TRANSFER = 34;
+    case GRAVITON_PULSE_EMITTER = 35;
+    case PLANETARY_SCANNER = 36;
+
+    private const array DESCRIPTIONS = [
+        self::HULL->value => "Hülle",
+        self::CLOAK->value => "Tarnung",
+        self::NBS->value => "Nahbereichssensoren",
+        self::LSS->value => "Langstreckensensoren",
+        self::PHASER->value => "Strahlenwaffe",
+        self::TORPEDO->value => "Projektilwaffe",
+        self::WARPDRIVE->value => "Warpantrieb",
+        self::EPS->value => "Energiesystem",
+        self::IMPULSEDRIVE->value => "Impulsantrieb",
+        self::COMPUTER->value => "Computer",
+        self::SHIELDS->value => "Schilde",
+        self::WARPCORE->value => "Warpkern",
+        self::TACHYON_SCANNER->value => "Tachyonscanner",
+        self::LIFE_SUPPORT->value => "Lebenserhaltungssystem",
+        self::TRACTOR_BEAM->value => "Traktorstrahl",
+        self::TROOP_QUARTERS->value => "Truppenquartiere",
+        self::DEFLECTOR->value => "Deflektor",
+        self::ASTRO_LABORATORY->value => "Astrometrisches Labor",
+        self::SUBSPACE_SCANNER->value => "Subraumfeldsensoren",
+        self::MATRIX_SCANNER->value => "Matrixsensoren",
+        self::TORPEDO_STORAGE->value => "Torpedolager",
+        self::SHUTTLE_RAMP->value => "Shuttlerampe",
+        self::BEAM_BLOCKER->value => "Beamblocker",
+        self::CONSTRUCTION_HUB->value => "Werfthub",
+        self::UPLINK->value => "Uplink",
+        self::FUSION_REACTOR->value => "Fusionsreaktor",
+        self::TRANSWARP_COIL->value => "Transwarpspule",
+        self::TRACKER->value => "Tracker",
+        self::THOLIAN_WEB->value => "Netzemitter",
+        self::RPG_MODULE->value => "RPG-Modul",
+        self::SINGULARITY_REACTOR->value => "Singularitätsreaktor",
+        self::BUSSARD_COLLECTOR->value => "Bussardkollektor",
+        self::AGGREGATION_SYSTEM->value => "Aggregationssystem",
+        self::WARPDRIVE_BOOSTER->value => "Warpantrieb Booster",
+        self::WARPCORE_CHARGE_TRANSFER->value => "Warpkern Ladungstransfer",
+        self::GRAVITON_PULSE_EMITTER->value => "Gravitonpulsemitter",
+        self::PLANETARY_SCANNER->value => "Multiphasen-Sensormatrix",
+    ];
 
     public function getDescription(): string
     {
-        return match ($this) {
-            self::HULL => "Hülle",
-            self::CLOAK => "Tarnung",
-            self::NBS => "Nahbereichssensoren",
-            self::LSS => "Langstreckensensoren",
-            self::PHASER => "Strahlenwaffe",
-            self::TORPEDO => "Projektilwaffe",
-            self::WARPDRIVE => "Warpantrieb",
-            self::EPS => "Energiesystem",
-            self::IMPULSEDRIVE => "Impulsantrieb",
-            self::COMPUTER => "Computer",
-            self::SHIELDS => "Schilde",
-            self::WARPCORE => "Warpkern",
-            self::TACHYON_SCANNER => "Tachyonscanner",
-            self::LIFE_SUPPORT => "Lebenserhaltungssystem",
-            self::TRACTOR_BEAM => "Traktorstrahl",
-            self::TROOP_QUARTERS => "Truppenquartiere",
-            self::DEFLECTOR => "Deflektor",
-            self::ASTRO_LABORATORY => "Astrometrisches Labor",
-            self::SUBSPACE_SCANNER => "Subraumfeldsensoren",
-            self::MATRIX_SCANNER => "Matrixsensoren",
-            self::TORPEDO_STORAGE => "Torpedolager",
-            self::SHUTTLE_RAMP => "Shuttlerampe",
-            self::BEAM_BLOCKER => "Beamblocker",
-            self::CONSTRUCTION_HUB => "Werfthub",
-            self::UPLINK => "Uplink",
-            self::FUSION_REACTOR => "Fusionsreaktor",
-            self::TRANSWARP_COIL => "Transwarpspule",
-            self::TRACKER => "Tracker",
-            self::THOLIAN_WEB => "Netzemitter",
-            self::RPG_MODULE => "RPG-Modul",
-            self::SINGULARITY_REACTOR => "Singularitätsreaktor",
-            self::BUSSARD_COLLECTOR => "Bussardkollektor",
-            self::AGGREGATION_SYSTEM => "Aggregationssystem",
-            self::WARPDRIVE_BOOSTER => "Warpantrieb Booster",
-            self::WARPCORE_CHARGE_TRANSFER => "Warpkern Ladungstransfer",
-        };
+        return self::DESCRIPTIONS[$this->value];
     }
 
     public function getGenericTemplate(): ?string
@@ -98,6 +104,8 @@ enum SpacecraftSystemTypeEnum: int
             self::WARPDRIVE,
             self::CLOAK => 'html/spacecraft/system/systemWithOnOff.twig',
             self::THOLIAN_WEB,
+            self::GRAVITON_PULSE_EMITTER,
+            self::PLANETARY_SCANNER,
             self::SUBSPACE_SCANNER,
             self::AGGREGATION_SYSTEM,
             self::BUSSARD_COLLECTOR,
@@ -127,26 +135,30 @@ enum SpacecraftSystemTypeEnum: int
         };
     }
 
+    private const array ICONS = [
+        self::SHIELDS->value => 'shldac',
+        self::PHASER->value => 'act_phaser',
+        self::TORPEDO->value => 'act_torp',
+        self::SUBSPACE_SCANNER->value => 'subspace',
+        self::CLOAK->value => 'tarn',
+        self::TACHYON_SCANNER->value => 'decloak',
+        self::RPG_MODULE->value => 'rpg',
+        self::ASTRO_LABORATORY->value => 'map',
+        self::CONSTRUCTION_HUB->value => 'rep',
+        self::THOLIAN_WEB->value => 'net',
+        self::AGGREGATION_SYSTEM->value => 'aggsys',
+        self::BUSSARD_COLLECTOR->value => 'bussard',
+        self::UPLINK->value => 'uplink',
+        self::WARPDRIVE->value => 'warp',
+        self::WARPCORE_CHARGE_TRANSFER->value => 'wct',
+        self::GRAVITON_PULSE_EMITTER->value => 'gpulse',
+        self::PLANETARY_SCANNER->value => 'planetscan',
+    ];
+
     public function getIcon(): string
     {
-        return match ($this) {
-            self::SHIELDS => 'shldac',
-            self::PHASER => 'act_phaser',
-            self::TORPEDO => 'act_torp',
-            self::SUBSPACE_SCANNER => 'subspace',
-            self::CLOAK => 'tarn',
-            self::TACHYON_SCANNER => 'decloak',
-            self::RPG_MODULE => 'rpg',
-            self::ASTRO_LABORATORY => 'map',
-            self::CONSTRUCTION_HUB => 'rep',
-            self::THOLIAN_WEB => 'net',
-            self::AGGREGATION_SYSTEM => 'aggsys',
-            self::BUSSARD_COLLECTOR => 'bussard',
-            self::UPLINK => 'uplink',
-            self::WARPDRIVE => 'warp',
-            self::WARPCORE_CHARGE_TRANSFER => 'wct',
-            default => throw new BadMethodCallException(sprintf('no icon defined for system type: %s', $this->name))
-        };
+        return self::ICONS[$this->value]
+            ?? throw new BadMethodCallException(sprintf('no icon defined for system type: %s', $this->name));
     }
 
     public function isReloadOnActivation(): bool

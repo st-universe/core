@@ -113,6 +113,16 @@ function updatePopup(url, width = null, posX = null, posY = null, relative = tru
 	if (url) {
 		new Ajax.Updater(CONTENT_ID, url, {
 			onComplete: function (response) {
+				if (popupType === 'systemSettings') {
+					const message = document.querySelector('#popupContent > #result');
+					const result = document.querySelector('#innerContent #result');
+					if (message && result) {
+						closeAjaxWindow();
+						result.replaceWith(message);
+						message.scrollIntoView({ block: 'nearest' });
+						return;
+					}
+				}
 				enablePopupDrag();
 				showPopup(width, posX, posY, relative);
 				currentPopupType = popupType;

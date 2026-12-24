@@ -17,6 +17,7 @@ enum SpacecraftStateEnum: int
     case ACTIVE_TAKEOVER = 8;
     case GATHER_RESOURCES = 9;
     case RETROFIT = 10;
+    case PLANETARY_SCAN = 11;
 
     public function isActiveState(): bool
     {
@@ -28,6 +29,11 @@ enum SpacecraftStateEnum: int
             self::RETROFIT => false,
             default => true
         };
+    }
+
+    public function isScanning(): bool
+    {
+        return $this === self::ASTRO_FINALIZING || $this === self::PLANETARY_SCAN;
     }
 
     public function isRepairState(): bool

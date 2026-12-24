@@ -18,6 +18,14 @@ canColonize, closestAnomalyDistance, storedShuttleCount, closescolonydistance, i
     {% include 'html/spacecraft/system/system.twig' with {'name': 'SUBSPACE_SCANNER'} %}
     {% include 'html/spacecraft/system/system.twig' with {'name': 'CLOAK'} %}
     {% include 'html/spacecraft/system/system.twig' with {'name': 'THOLIAN_WEB'} %}
+{% if not SPACECRAFT.isStation %}
+{% for name in ['GRAVITON_PULSE_EMITTER', 'PLANETARY_SCANNER'] %}
+{% set systemWrapper = getSpacecraftSystemWrapper(SPACECRAFT, name) %}
+{% if systemWrapper %}
+    {% include systemWrapper.getGenericTemplate %}
+{% endif %}
+{% endfor %}
+{% endif %}
     {% include 'html/spacecraft/system/system.twig' with {'name': 'BUSSARD_COLLECTOR'} %}
     {% include 'html/spacecraft/system/system.twig' with {'name': 'AGGREGATION_SYSTEM'} %}
     {% include 'html/spacecraft/system/system.twig' with {'name': 'TACHYON_SCANNER'} %}

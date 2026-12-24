@@ -5,22 +5,13 @@ declare(strict_types=1);
 namespace Stu\Component\Spacecraft\System\Type;
 
 use Stu\Component\Spacecraft\SpacecraftAlertStateEnum;
-use Stu\Component\Spacecraft\SpacecraftStateEnum;
 use Stu\Component\Spacecraft\System\SpacecraftSystemModeEnum;
 use Stu\Component\Spacecraft\System\SpacecraftSystemTypeEnum;
-use Stu\Component\Spacecraft\System\SpacecraftSystemTypeInterface;
-use Stu\Module\Ship\Lib\AstroEntryLibInterface;
 use Stu\Module\Ship\Lib\ShipWrapperInterface;
-use Stu\Module\Spacecraft\Lib\Interaction\TrackerDeviceManagerInterface;
 use Stu\Module\Spacecraft\Lib\SpacecraftWrapperInterface;
 
-final class NearFieldScannerShipSystem extends AbstractSpacecraftSystemType implements SpacecraftSystemTypeInterface
+final class NearFieldScannerShipSystem extends AbstractScannerShipSystem
 {
-    public function __construct(
-        private AstroEntryLibInterface $astroEntryLib,
-        private TrackerDeviceManagerInterface $trackerDeviceManager
-    ) {}
-
     #[\Override]
     public function getSystemType(): SpacecraftSystemTypeEnum
     {
@@ -66,26 +57,14 @@ final class NearFieldScannerShipSystem extends AbstractSpacecraftSystemType impl
         $spacecraft->getSpacecraftSystem($this->getSystemType())->setMode(SpacecraftSystemModeEnum::MODE_OFF);
 
         //other consequences
-        if ($spacecraft->hasSpacecraftSystem(SpacecraftSystemTypeEnum::ASTRO_LABORATORY)) {
-            $spacecraft->getSpacecraftSystem(SpacecraftSystemTypeEnum::ASTRO_LABORATORY)->setMode(SpacecraftSystemModeEnum::MODE_OFF);
-
-            if ($spacecraft->getState() === SpacecraftStateEnum::ASTRO_FINALIZING) {
-                $this->astroEntryLib->cancelAstroFinalizing($wrapper);
-            }
-        }
+        $this->stopScans($wrapper, $spacecraft);
     }
 
     #[\Override]
     public function handleDestruction(SpacecraftWrapperInterface $wrapper): void
     {
         $spacecraft = $wrapper->get();
-        if ($spacecraft->hasSpacecraftSystem(SpacecraftSystemTypeEnum::ASTRO_LABORATORY)) {
-            $spacecraft->getSpacecraftSystem(SpacecraftSystemTypeEnum::ASTRO_LABORATORY)->setMode(SpacecraftSystemModeEnum::MODE_OFF);
-
-            if ($spacecraft->getState() === SpacecraftStateEnum::ASTRO_FINALIZING) {
-                $this->astroEntryLib->cancelAstroFinalizing($wrapper);
-            }
-        }
+        $this->stopScans($wrapper, $spacecraft);
 
         if ($wrapper instanceof ShipWrapperInterface) {
             $this->trackerDeviceManager->deactivateTrackerIfActive($wrapper, false);
