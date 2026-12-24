@@ -5,23 +5,23 @@ declare(strict_types=1);
 namespace Stu\Component\Spacecraft\System\Type;
 
 use Stu\Component\Realtime\SpacecraftMovementPublisherInterface;
-use Stu\Component\Spacecraft\SpacecraftStateEnum;
 use Stu\Component\Spacecraft\System\SpacecraftSystemManagerInterface;
 use Stu\Component\Spacecraft\System\SpacecraftSystemModeEnum;
 use Stu\Component\Spacecraft\System\SpacecraftSystemTypeEnum;
-use Stu\Component\Spacecraft\System\SpacecraftSystemTypeInterface;
 use Stu\Module\Ship\Lib\AstroEntryLibInterface;
 use Stu\Module\Ship\Lib\ShipWrapperInterface;
 use Stu\Module\Spacecraft\Lib\Interaction\TrackerDeviceManagerInterface;
 use Stu\Module\Spacecraft\Lib\SpacecraftWrapperInterface;
 
-final class LongRangeScannerShipSystem extends AbstractSpacecraftSystemType implements SpacecraftSystemTypeInterface
+final class LongRangeScannerShipSystem extends AbstractScannerShipSystem
 {
     public function __construct(
-        private AstroEntryLibInterface $astroEntryLib,
-        private TrackerDeviceManagerInterface $trackerDeviceManager,
+        AstroEntryLibInterface $astroEntryLib,
+        TrackerDeviceManagerInterface $trackerDeviceManager,
         private SpacecraftMovementPublisherInterface $spacecraftMovementPublisher
-    ) {}
+    ) {
+        parent::__construct($astroEntryLib, $trackerDeviceManager);
+    }
 
     #[\Override]
     public function getSystemType(): SpacecraftSystemTypeEnum
@@ -58,13 +58,7 @@ final class LongRangeScannerShipSystem extends AbstractSpacecraftSystemType impl
         $this->spacecraftMovementPublisher->publishCoverageChanged($spacecraft);
 
         //other consequences
-        if ($spacecraft->hasSpacecraftSystem(SpacecraftSystemTypeEnum::ASTRO_LABORATORY)) {
-            $spacecraft->getSpacecraftSystem(SpacecraftSystemTypeEnum::ASTRO_LABORATORY)->setMode(SpacecraftSystemModeEnum::MODE_OFF);
-
-            if ($spacecraft->getState() === SpacecraftStateEnum::ASTRO_FINALIZING) {
-                $this->astroEntryLib->cancelAstroFinalizing($wrapper);
-            }
-        }
+        $this->stopScans($wrapper, $spacecraft);
     }
 
     #[\Override]
@@ -78,13 +72,7 @@ final class LongRangeScannerShipSystem extends AbstractSpacecraftSystemType impl
     {
         $spacecraft = $wrapper->get();
         $this->spacecraftMovementPublisher->publishCoverageChanged($spacecraft);
-        if ($spacecraft->hasSpacecraftSystem(SpacecraftSystemTypeEnum::ASTRO_LABORATORY)) {
-            $spacecraft->getSpacecraftSystem(SpacecraftSystemTypeEnum::ASTRO_LABORATORY)->setMode(SpacecraftSystemModeEnum::MODE_OFF);
-
-            if ($spacecraft->getState() === SpacecraftStateEnum::ASTRO_FINALIZING) {
-                $this->astroEntryLib->cancelAstroFinalizing($wrapper);
-            }
-        }
+        $this->stopScans($wrapper, $spacecraft);
 
         if ($wrapper instanceof ShipWrapperInterface) {
             $this->trackerDeviceManager->deactivateTrackerIfActive($wrapper, false);

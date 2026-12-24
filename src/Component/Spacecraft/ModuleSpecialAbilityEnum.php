@@ -27,51 +27,60 @@ enum ModuleSpecialAbilityEnum: int
     case WARPDRIVE_BOOST = 16;
     case ION_STORM_DAMAGE_REDUCTION = 17;
     case WARPCORE_CHARGE_TRANSFER = 18;
+    case GRAVITON_PULSE_EMITTER = 19;
+    case PLANETARY_SCANNER = 20;
+
+    private const array DESCRIPTIONS = [
+        self::CLOAK->value => 'Tarnung',
+        self::RPG->value => 'RPG-Schiff',
+        self::TACHYON_SCANNER->value => 'Tachyon-Scanner',
+        self::TROOP_QUARTERS->value => 'Truppen-Quartiere',
+        self::ASTRO_LABORATORY->value => 'Astrometrie-Labor',
+        self::SUBSPACE_FIELD_SENSOR->value => 'Subraumfeldsensor',
+        self::MATRIX_SENSOR->value => 'Matrix-Sensor',
+        self::TORPEDO_STORAGE->value => 'Torpedo-Lager',
+        self::SHUTTLE_RAMP->value => 'Shuttle-Rampe',
+        self::TRANSWARP_COIL->value => 'Transwarpspule',
+        self::HIROGEN_TRACKER->value => 'Tracker-Device',
+        self::THOLIAN_WEB->value => 'Tholianischer Netzemitter',
+        self::BUSSARD_COLLECTOR->value => 'Bussard-Kollektor',
+        self::AGGREGATION_SYSTEM->value => 'Aggregationssystem',
+        self::WARPDRIVE_BOOST->value => 'Warpdrive Boost',
+        self::ION_STORM_DAMAGE_REDUCTION->value => 'Ionensturmresistenz',
+        self::WARPCORE_CHARGE_TRANSFER->value => 'Warpkern Ladungstransfer',
+        self::GRAVITON_PULSE_EMITTER->value => 'Gravitonpulsemitter',
+        self::PLANETARY_SCANNER->value => 'Multiphasen-Sensormatrix',
+    ];
 
     public function getDescription(): string
     {
-        return match ($this) {
-            self::CLOAK => 'Tarnung',
-            self::RPG => 'RPG-Schiff',
-            self::TACHYON_SCANNER => 'Tachyon-Scanner',
-            self::TROOP_QUARTERS => 'Truppen-Quartiere',
-            self::ASTRO_LABORATORY => 'Astrometrie-Labor',
-            self::SUBSPACE_FIELD_SENSOR => 'Subraumfeldsensor',
-            self::MATRIX_SENSOR => 'Matrix-Sensor',
-            self::TORPEDO_STORAGE => 'Torpedo-Lager',
-            self::SHUTTLE_RAMP => 'Shuttle-Rampe',
-            self::TRANSWARP_COIL => 'Transwarpspule',
-            self::HIROGEN_TRACKER => 'Tracker-Device',
-            self::THOLIAN_WEB => 'Tholianischer Netzemitter',
-            self::BUSSARD_COLLECTOR => 'Bussard-Kollektor',
-            self::AGGREGATION_SYSTEM => 'Aggregationssystem',
-            self::WARPDRIVE_BOOST => 'Warpdrive Boost',
-            self::ION_STORM_DAMAGE_REDUCTION => 'Ionensturmresistenz',
-            self::WARPCORE_CHARGE_TRANSFER => 'Warpkern Ladungstransfer',
-        };
+        return self::DESCRIPTIONS[$this->value];
     }
+
+    private const array SYSTEM_TYPES = [
+        self::CLOAK->value => SpacecraftSystemTypeEnum::CLOAK,
+        self::RPG->value => SpacecraftSystemTypeEnum::RPG_MODULE,
+        self::TACHYON_SCANNER->value => SpacecraftSystemTypeEnum::TACHYON_SCANNER,
+        self::TROOP_QUARTERS->value => SpacecraftSystemTypeEnum::TROOP_QUARTERS,
+        self::ASTRO_LABORATORY->value => SpacecraftSystemTypeEnum::ASTRO_LABORATORY,
+        self::SUBSPACE_FIELD_SENSOR->value => SpacecraftSystemTypeEnum::SUBSPACE_SCANNER,
+        self::MATRIX_SENSOR->value => SpacecraftSystemTypeEnum::MATRIX_SCANNER,
+        self::TORPEDO_STORAGE->value => SpacecraftSystemTypeEnum::TORPEDO_STORAGE,
+        self::SHUTTLE_RAMP->value => SpacecraftSystemTypeEnum::SHUTTLE_RAMP,
+        self::TRANSWARP_COIL->value => SpacecraftSystemTypeEnum::TRANSWARP_COIL,
+        self::HIROGEN_TRACKER->value => SpacecraftSystemTypeEnum::TRACKER,
+        self::THOLIAN_WEB->value => SpacecraftSystemTypeEnum::THOLIAN_WEB,
+        self::BUSSARD_COLLECTOR->value => SpacecraftSystemTypeEnum::BUSSARD_COLLECTOR,
+        self::AGGREGATION_SYSTEM->value => SpacecraftSystemTypeEnum::AGGREGATION_SYSTEM,
+        self::WARPDRIVE_BOOST->value => SpacecraftSystemTypeEnum::WARPDRIVE_BOOSTER,
+        self::WARPCORE_CHARGE_TRANSFER->value => SpacecraftSystemTypeEnum::WARPCORE_CHARGE_TRANSFER,
+        self::GRAVITON_PULSE_EMITTER->value => SpacecraftSystemTypeEnum::GRAVITON_PULSE_EMITTER,
+        self::PLANETARY_SCANNER->value => SpacecraftSystemTypeEnum::PLANETARY_SCANNER,
+    ];
 
     public function getSystemType(): ?SpacecraftSystemTypeEnum
     {
-        return match ($this) {
-            self::CLOAK => SpacecraftSystemTypeEnum::CLOAK,
-            self::RPG => SpacecraftSystemTypeEnum::RPG_MODULE,
-            self::TACHYON_SCANNER => SpacecraftSystemTypeEnum::TACHYON_SCANNER,
-            self::TROOP_QUARTERS => SpacecraftSystemTypeEnum::TROOP_QUARTERS,
-            self::ASTRO_LABORATORY => SpacecraftSystemTypeEnum::ASTRO_LABORATORY,
-            self::SUBSPACE_FIELD_SENSOR => SpacecraftSystemTypeEnum::SUBSPACE_SCANNER,
-            self::MATRIX_SENSOR => SpacecraftSystemTypeEnum::MATRIX_SCANNER,
-            self::TORPEDO_STORAGE => SpacecraftSystemTypeEnum::TORPEDO_STORAGE,
-            self::SHUTTLE_RAMP => SpacecraftSystemTypeEnum::SHUTTLE_RAMP,
-            self::TRANSWARP_COIL => SpacecraftSystemTypeEnum::TRANSWARP_COIL,
-            self::HIROGEN_TRACKER => SpacecraftSystemTypeEnum::TRACKER,
-            self::THOLIAN_WEB => SpacecraftSystemTypeEnum::THOLIAN_WEB,
-            self::BUSSARD_COLLECTOR => SpacecraftSystemTypeEnum::BUSSARD_COLLECTOR,
-            self::AGGREGATION_SYSTEM => SpacecraftSystemTypeEnum::AGGREGATION_SYSTEM,
-            self::WARPDRIVE_BOOST => SpacecraftSystemTypeEnum::WARPDRIVE_BOOSTER,
-            self::WARPCORE_CHARGE_TRANSFER => SpacecraftSystemTypeEnum::WARPCORE_CHARGE_TRANSFER,
-            default => null
-        };
+        return self::SYSTEM_TYPES[$this->value] ?? null;
     }
 
     public function hasCorrespondingModule(): bool

@@ -1,0 +1,19 @@
+<table class="tcal">
+    <tr><th>Traktorstrahl von</th><th>Festgehaltenes Schiff</th><th></th></tr>
+    {% for holder in HOLDERS %}
+    {% set held = holder.getTractoredShip %}
+    <tr>
+        <td class="break-word">{{ holder.getName|bbcode }}</td>
+        <td class="break-word">{{ held.getName|bbcode }}</td>
+        <td>
+            <form action="ship.php" method="post" onsubmit="closeAjaxWindow();">
+                <input type="hidden" name="id" value="{{ WRAPPER.get.getId }}" />
+                <input type="hidden" name="sstr" value="{{ SESSIONSTRING }}" />
+                <input type="hidden" name="target" value="{{ holder.getId }}" />
+                <input type="hidden" name="held" value="{{ held.getId }}" />
+                <input type="submit" class="button" name="B_EMIT_GRAVITON_PULSE" value="Gravitonimpuls emittieren" />
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>

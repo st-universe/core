@@ -45,6 +45,7 @@ class StateIconAndTitle
             SpacecraftStateEnum::REPAIR_ACTIVE => $this->getForActiveRepair($spacecraft),
             SpacecraftStateEnum::REPAIR_PASSIVE => $this->getForActivePassive($wrapper),
             SpacecraftStateEnum::ASTRO_FINALIZING => $this->getForAstroFinalizing($wrapper),
+            SpacecraftStateEnum::PLANETARY_SCAN => ['buttons/planetscan2', 'Oberflächenscan läuft'],
             SpacecraftStateEnum::ACTIVE_TAKEOVER => $this->getForActiveTakeover($wrapper),
             SpacecraftStateEnum::GATHER_RESOURCES => $this->getForGatherResources($spacecraft),
             default => $this->getForPassiveTakeover($wrapper)

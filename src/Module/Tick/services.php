@@ -40,6 +40,7 @@ use Stu\Module\Tick\Process\BorgSphereTick;
 use Stu\Module\Tick\Process\EndPirateRound;
 use Stu\Module\Tick\Process\FinishBuildJobs;
 use Stu\Module\Tick\Process\FinishPassiveShipRepairJobs;
+use Stu\Module\Tick\Process\FinishPlanetaryScans;
 use Stu\Module\Tick\Process\FinishShipBuildJobs;
 use Stu\Module\Tick\Process\FinishShipRetrofitJobs;
 use Stu\Module\Tick\Process\FinishSpecialResearchJobs;
@@ -142,6 +143,7 @@ return [
         autowire(ShieldRegeneration::class),
         autowire(RepairTaskJobs::class),
         autowire(FinishTholianWebs::class),
+        autowire(FinishPlanetaryScans::class),
         autowire(EndPirateRound::class),
         autowire(NewDealsInformation::class)
     ],

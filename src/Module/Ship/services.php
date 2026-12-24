@@ -28,6 +28,7 @@ use Stu\Module\Ship\Action\DeleteFleet\DeleteFleetRequest;
 use Stu\Module\Ship\Action\DeleteFleet\DeleteFleetRequestInterface;
 use Stu\Module\Ship\Action\DisplayNotOwner\DisplayNotOwner;
 use Stu\Module\Ship\Action\DockShip\DockShip;
+use Stu\Module\Ship\Action\EmitGravitonPulse\EmitGravitonPulse;
 use Stu\Module\Ship\Action\EscapeTractorBeam\EscapeTractorBeam;
 use Stu\Module\Ship\Action\FakeWarpSignature\FakeWarpSignature;
 use Stu\Module\Ship\Action\FleetAlertGreen\FleetAlertGreen;
@@ -49,6 +50,7 @@ use Stu\Module\Ship\Action\RenameFleet\RenameFleetRequest;
 use Stu\Module\Ship\Action\RenameFleet\RenameFleetRequestInterface;
 use Stu\Module\Ship\Action\SalvageCrew\SalvageCrew;
 use Stu\Module\Ship\Action\ShowFleet\ShowFleet;
+use Stu\Module\Ship\Action\StartPlanetaryScan\StartPlanetaryScan;
 use Stu\Module\Ship\Action\TholianWeb\CancelTholianWeb;
 use Stu\Module\Ship\Action\TholianWeb\CreateTholianWeb;
 use Stu\Module\Ship\Action\TholianWeb\ImplodeTholianWeb;
@@ -130,6 +132,8 @@ return [
         StopBlocking::ACTION_IDENTIFIER => autowire(StopBlocking::class),
         PlanAstroMapping::ACTION_IDENTIFIER => autowire(PlanAstroMapping::class),
         StartAstroMapping::ACTION_IDENTIFIER => autowire(StartAstroMapping::class),
+        EmitGravitonPulse::ACTION_IDENTIFIER => autowire(EmitGravitonPulse::class),
+        StartPlanetaryScan::ACTION_IDENTIFIER => autowire(StartPlanetaryScan::class),
         LandShuttle::ACTION_IDENTIFIER => autowire(LandShuttle::class),
         BuildConstruction::ACTION_IDENTIFIER => autowire(BuildConstruction::class),
         ChangeFleetFixation::ACTION_IDENTIFIER => autowire(ChangeFleetFixation::class),

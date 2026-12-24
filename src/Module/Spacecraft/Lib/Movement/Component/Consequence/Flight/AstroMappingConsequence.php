@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Stu\Module\Spacecraft\Lib\Movement\Component\Consequence\Flight;
 
 use Stu\Component\Spacecraft\SpacecraftStateEnum;
+use Stu\Component\Spacecraft\System\SpacecraftSystemTypeEnum;
 use Stu\Module\Ship\Lib\AstroEntryLibInterface;
 use Stu\Module\Spacecraft\Lib\Message\MessageCollectionInterface;
 use Stu\Module\Spacecraft\Lib\Message\MessageFactoryInterface;
@@ -35,7 +36,15 @@ class AstroMappingConsequence extends AbstractFlightConsequence implements Fligh
 
         $ship = $wrapper->get();
 
-        if ($ship->getState() === SpacecraftStateEnum::ASTRO_FINALIZING) {
+        $state = $ship->getState();
+        if ($state === SpacecraftStateEnum::PLANETARY_SCAN) {
+            $wrapper->getSpacecraftSystemManager()->deactivate($wrapper, SpacecraftSystemTypeEnum::PLANETARY_SCANNER, true);
+            $messages->add($this->messageFactory->createMessage(
+                null,
+                $ship->getUser()->getId(),
+                [sprintf('Die %s hat den Oberflächenscan abgebrochen', $ship->getName())]
+            ));
+        } elseif ($state === SpacecraftStateEnum::ASTRO_FINALIZING) {
             $message = $this->messageFactory->createMessage(
                 null,
                 $ship->getUser()->getId(),

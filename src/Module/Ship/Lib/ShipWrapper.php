@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Stu\Module\Ship\Lib;
 
+use Override;
 use Stu\Component\Spacecraft\System\Data\AstroLaboratorySystemData;
 use Stu\Component\Spacecraft\System\Data\BussardCollectorSystemData;
+use Stu\Component\Spacecraft\System\Data\PlanetaryScannerSystemData;
 use Stu\Component\Spacecraft\System\Data\TrackerSystemData;
 use Stu\Component\Spacecraft\System\Data\WarpcoreChargeTransferSystemData;
 use Stu\Component\Spacecraft\System\Data\WebEmitterSystemData;
@@ -151,6 +153,15 @@ final class ShipWrapper extends SpacecraftWrapper implements ShipWrapperInterfac
         return $this->getSpecificShipSystem(
             SpacecraftSystemTypeEnum::ASTRO_LABORATORY,
             AstroLaboratorySystemData::class
+        );
+    }
+
+    #[Override]
+    public function getPlanetaryScannerSystemData(): ?PlanetaryScannerSystemData
+    {
+        return $this->getSpecificShipSystem(
+            SpacecraftSystemTypeEnum::PLANETARY_SCANNER,
+            PlanetaryScannerSystemData::class
         );
     }
 

@@ -1460,7 +1460,7 @@ function toggleTransferMessage(type) {
 
 function showSystemSettingsWindow(element, name) {
   updatePopupAtElement(element, `?SHOW_SYSTEM_SETTINGS_AJAX=1&id=${spacecraftid}&system=${name}`,
-    400
+    400, "systemSettings"
   );
 }
 function showLSSFilter(element) {

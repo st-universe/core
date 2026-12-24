@@ -75,8 +75,8 @@ final class RepairShip implements ActionControllerInterface
             return;
         }
 
-        if ($ship->getState() === SpacecraftStateEnum::ASTRO_FINALIZING) {
-            $context->getInfo()->addInformation(_('Das Schiff kartographiert derzeit und kann daher nicht repariert werden.'));
+        if ($ship->getState()->isScanning()) {
+            $context->getInfo()->addInformation('Das Schiff führt einen Scan durch und kann daher nicht repariert werden');
             return;
         }
 
