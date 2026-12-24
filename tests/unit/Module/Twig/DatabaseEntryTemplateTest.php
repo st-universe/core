@@ -46,7 +46,7 @@ final class DatabaseEntryTemplateTest extends StuTestCase
         }
     }
 
-    public function testNpcRumpMediaIsVisibleToAdminsAndNpcsWithoutADetailsColumn(): void
+    public function testNpcRumpMediaIsVisibleToAllRolesWithoutADetailsColumn(): void
     {
         $twig = new Environment(new ChainLoader([
             new FilesystemLoader(__DIR__ . '/../../../../src'),
@@ -67,8 +67,7 @@ final class DatabaseEntryTemplateTest extends StuTestCase
         $player = ['IS_ADMIN' => false, 'IS_NPC' => false];
         foreach ([false, true] as $isStation) {
             $vars['RUMP'] = ['getId' => 42, 'getIsNpc' => true, 'isStation' => $isStation];
-            self::assertSame('', trim($entry->render($vars + $player + ['enabled' => true])));
-            foreach ([$admin, $npc] as $role) {
+            foreach ([$admin, $npc, $player] as $role) {
                 self::assertSame('', trim($entry->render($vars + $role + ['enabled' => false])));
                 $html = $entry->render($vars + $role + ['enabled' => true]);
                 $document = HTMLDocument::createFromString($html, LIBXML_NOERROR);
