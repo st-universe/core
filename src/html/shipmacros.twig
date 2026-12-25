@@ -3,7 +3,7 @@
 {% set rumpname = ship.getRumpName %}
 {% set user = ship.getUser %}
 {% set assimilation = getBorgAssimilationState(ship) %}
-{% set shipMedia %}{% if not assimilation.image and not ship.isCloaked and not ship.isHeldByTholianWeb %}{% for template in EXTENSIONS.templates('ship.image') %}{% include template %}{% endfor %}{% endif %}{% endset %}
+{% set shipMedia %}{% if not assimilation.image and not ship.isHeldByTholianWeb %}{% for template in EXTENSIONS.templates(ship.isCloaked ? 'ship.image.cloaked' : 'ship.image') %}{% include template %}{% endfor %}{% endif %}{% endset %}
 
 {% if shipMedia|trim %}
 {{ shipMedia }}
