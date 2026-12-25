@@ -1,16 +1,17 @@
 {% set isNpcRump = RUMP is defined and RUMP and RUMP.getIsNpc %}
+{% set isPlanet = ENTRY.getTypeObject and ENTRY.getTypeObject.getMacro == 'planettype' %}
 {% set entryMedia %}
-	{% if RUMP is defined and RUMP %}
-		{% for template in EXTENSIONS.templates('database.rump.media') %}
+	{% if isPlanet or (RUMP is defined and RUMP) %}
+		{% for template in EXTENSIONS.templates(isPlanet ? 'database.planet.media' : 'database.rump.media') %}
 			{% include template %}
 		{% endfor %}
 	{% endif %}
 {% endset %}
 {% if entryMedia|trim %}
-<div class="database-rump-layout">
+<div class="{{ isPlanet ? 'database-planet-layout' : 'database-rump-layout' }}">
 {% endif %}
 {% if ENTRY.getTypeObject and not isNpcRump %}
-<div style="width: 250px; display: table-cell; padding-right: 5px;">
+<div {% if isPlanet and entryMedia|trim %}class="database-planet-surface"{% else %}style="width: 250px; display: table-cell; padding-right: 5px;"{% endif %}>
 	{% include 'html/database/'~ ENTRY.getTypeObject.getMacro ~'.twig' %}
 </div>
 {% endif %}
