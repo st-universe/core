@@ -46,6 +46,32 @@ final class DatabaseEntryTemplateTest extends StuTestCase
         }
     }
 
+    public function testPlanetMediaKeepsTheSurfaceAndDoesNotReserveAnEmptyColumn(): void
+    {
+        $twig = new Environment(new ChainLoader([
+            new FilesystemLoader(__DIR__ . '/../../../../src'),
+            new ArrayLoader(['planet.twig' => '{% if enabled %}<figure>{{ ENTRY.getObjectId }}</figure>{% endif %}'])
+        ]));
+        $twig->addGlobal('EXTENSIONS', new class {
+            public function templates(string $slot): array
+            {
+                return $slot === 'database.planet.media' ? ['planet.twig'] : [];
+            }
+        });
+        $entry = $twig->load('html/database/databaseEntry.twig');
+        $vars = [
+            'ENTRY' => ['getTypeObject' => ['getMacro' => 'planettype'], 'getObjectId' => 201],
+            'FIELD_ARRAY' => [101, 102],
+            'SURFACE_TILE_STYLE' => 'display: grid; grid-template-columns: 43px 43px;'
+        ];
+        $plain = $entry->render($vars + ['enabled' => false]);
+        self::assertStringNotContainsString('database-planet-', $plain);
+        self::assertStringContainsString('fields/t101.png', $plain);
+        $document = HTMLDocument::createFromString($entry->render($vars + ['enabled' => true]), LIBXML_NOERROR);
+        self::assertCount(2, $document->querySelectorAll('.database-planet-surface img'));
+        self::assertSame('201', $document->querySelector('.database-planet-layout > figure')->textContent);
+    }
+
     public function testNpcRumpMediaIsVisibleToAllRolesWithoutADetailsColumn(): void
     {
         $twig = new Environment(new ChainLoader([
