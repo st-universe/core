@@ -9,6 +9,7 @@ use Stu\Component\Asset\AssetVersioning;
 use Stu\Component\Asset\AssetVersioningInterface;
 use Stu\Component\Borg\BorgAssimilationCapture;
 use Stu\Component\Borg\BorgAssimilationPresentation;
+use Stu\Component\Spacecraft\TrumfieldImage;
 use Stu\Extension\ExtensionAssetMap;
 use Stu\Extension\ExtensionRegistry;
 use Stu\Module\Config\StuConfigInterface;
@@ -56,6 +57,7 @@ return [
             'cache' => $cache,
         ]);
         $environment->addGlobal('EXTENSIONS', $extensions);
+        $environment->addGlobal('TRUMFIELD_IMAGES', new TrumfieldImage($stuConfig->getGameSettings()->getAssetsPath()));
         return $environment;
     },
     TwigPageInterface::class => autowire(TwigPage::class),
