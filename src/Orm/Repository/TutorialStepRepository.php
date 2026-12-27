@@ -3,7 +3,7 @@
 namespace Stu\Orm\Repository;
 
 use Doctrine\ORM\EntityRepository;
-use Stu\Module\Control\Component\View\ViewControllerContext;
+use Stu\Component\Game\ModuleEnum;
 use Stu\Orm\Entity\TutorialStep;
 use Stu\Orm\Entity\User;
 use Stu\Orm\Entity\UserTutorial;
@@ -14,7 +14,7 @@ use Stu\Orm\Entity\UserTutorial;
 final class TutorialStepRepository extends EntityRepository implements TutorialStepRepositoryInterface
 {
     #[\Override]
-    public function findByUserAndViewContext(User $user, ViewControllerContext $viewContext): array
+    public function findByUserAndView(User $user, ModuleEnum $module, string $view): array
     {
         return $this->getEntityManager()->createQuery(
             sprintf(
@@ -32,8 +32,8 @@ final class TutorialStepRepository extends EntityRepository implements TutorialS
             )
         )->setParameters([
             'user' => $user,
-            'module' => $viewContext->getModule()->value,
-            'view' => $viewContext->getViewIdentifier(),
+            'module' => $module->value,
+            'view' => $view,
         ])->getResult();
     }
 

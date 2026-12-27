@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Stu\Orm\Repository;
 
 use Doctrine\Persistence\ObjectRepository;
-use Stu\Module\Control\Component\View\ViewControllerContext;
+use Stu\Component\Game\ModuleEnum;
 use Stu\Orm\Entity\TutorialStep;
 use Stu\Orm\Entity\User;
 
@@ -17,7 +17,7 @@ use Stu\Orm\Entity\User;
 interface TutorialStepRepositoryInterface extends ObjectRepository
 {
     /** @return array<int, TutorialStep> */
-    public function findByUserAndViewContext(User $user, ViewControllerContext $viewContext): array;
+    public function findByUserAndView(User $user, ModuleEnum $module, string $view): array;
 
     /** @return array<TutorialStep> */
     public function findAllFirstSteps(): array;

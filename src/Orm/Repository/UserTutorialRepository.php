@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Stu\Orm\Repository;
 
 use Doctrine\ORM\EntityRepository;
-use Stu\Module\Control\Component\View\ViewControllerContext;
+use Stu\Component\Game\ModuleEnum;
 use Stu\Orm\Entity\TutorialStep;
 use Stu\Orm\Entity\User;
 use Stu\Orm\Entity\UserTutorial;
@@ -54,7 +54,7 @@ final class UserTutorialRepository extends EntityRepository implements UserTutor
     }
 
     #[\Override]
-    public function findByUserAndViewContext(User $user, ViewControllerContext $viewContext): ?UserTutorial
+    public function findByUserAndView(User $user, ModuleEnum $module, string $view): ?UserTutorial
     {
         return $this->getEntityManager()->createQuery(
             sprintf(
@@ -69,8 +69,8 @@ final class UserTutorialRepository extends EntityRepository implements UserTutor
             )
         )->setParameters([
             'user' => $user,
-            'module' => $viewContext->getModule()->value,
-            'view' => $viewContext->getViewIdentifier(),
+            'module' => $module->value,
+            'view' => $view,
         ])->getOneOrNullResult();
     }
 }

@@ -6,6 +6,10 @@ namespace Stu\Module\Control\Component;
 
 use Stu\Component\Game\JavascriptExecutionTypeEnum;
 use Stu\Module\Control\Component\View\ViewControllerContext;
+use Stu\Module\Control\GameController;
+use Stu\Module\Control\ViewContextMetadataTypeEnum;
+use Stu\Module\Game\View\Overview\Overview;
+use Stu\Module\Game\View\ShowInnerContent\ShowInnerContent;
 use Stu\Orm\Entity\TutorialStep;
 use Stu\Orm\Repository\TutorialStepRepositoryInterface;
 use Stu\Orm\Repository\UserTutorialRepositoryInterface;
@@ -28,12 +32,21 @@ class TutorialProvider
             return;
         }
 
-        $userTutorial = $this->userTutorialRepository->findByUserAndViewContext($user, $context);
+        $module = $context->getModule();
+        $view = $context->getViewIdentifier();
+        if ($view === ShowInnerContent::VIEW_IDENTIFIER) {
+            $module = $context->getViewContextMetadata(ViewContextMetadataTypeEnum::MODULE_VIEW);
+            $view = Overview::VIEW_IDENTIFIER;
+        } elseif ($view === GameController::DEFAULT_VIEW) {
+            $view = Overview::VIEW_IDENTIFIER;
+        }
+
+        $userTutorial = $this->userTutorialRepository->findByUserAndView($user, $module, $view);
         if ($userTutorial === null) {
             return;
         }
 
-        $tutorialSteps = $this->tutorialStepRepository->findByUserAndViewContext($user, $context);
+        $tutorialSteps = $this->tutorialStepRepository->findByUserAndView($user, $module, $view);
         if ($tutorialSteps == []) {
             return;
         }

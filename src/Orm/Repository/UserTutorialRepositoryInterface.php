@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Stu\Orm\Repository;
 
 use Doctrine\Persistence\ObjectRepository;
-use Stu\Module\Control\Component\View\ViewControllerContext;
+use Stu\Component\Game\ModuleEnum;
 use Stu\Orm\Entity\User;
 use Stu\Orm\Entity\UserTutorial;
 
@@ -22,5 +22,5 @@ interface UserTutorialRepositoryInterface extends ObjectRepository
 
     public function truncateByUser(User $user): void;
 
-    public function findByUserAndViewContext(User $user, ViewControllerContext $viewContext): ?UserTutorial;
+    public function findByUserAndView(User $user, ModuleEnum $module, string $view): ?UserTutorial;
 }
