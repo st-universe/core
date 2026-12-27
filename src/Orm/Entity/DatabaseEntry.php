@@ -83,6 +83,7 @@ class DatabaseEntry
     public function setCategory(DatabaseCategory $category): DatabaseEntry
     {
         $this->category = $category;
+        $this->category_id = $category->getId();
 
         return $this;
     }
@@ -124,6 +125,7 @@ class DatabaseEntry
     public function setTypeObject(DatabaseType $typeObject): DatabaseEntry
     {
         $this->type_object = $typeObject;
+        $this->type = $typeObject->getId();
 
         return $this;
     }

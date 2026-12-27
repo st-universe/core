@@ -5,15 +5,19 @@ declare(strict_types=1);
 namespace Stu\Action;
 
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\TestWith;
 use request;
 use Stu\ActionTestCase;
 use Stu\Module\Admin\Action\CreateRump;
+use Stu\Module\Admin\Lib\RumpCreatorDataProvider;
 use Stu\Module\Control\Component\Action\ActionContextFactoryInterface;
 use Stu\Module\Control\GameControllerInterface;
 
 final class CreateRumpTest extends ActionTestCase
 {
-    public function testCreatesRumpAndAllSelectedConfigurations(): void
+    #[TestWith([''])]
+    #[TestWith(['59999999'])]
+    public function testCreatesRumpAndAllSelectedConfigurations(string $requestedEntryId): void
     {
         $container = $this->getContainer();
         $connection = $container->get(EntityManagerInterface::class)->getConnection();
@@ -125,7 +129,7 @@ final class CreateRumpTest extends ActionTestCase
             'special_ability_ids' => ['1'],
             'colonization_building_id' => '12345',
             'create_database_entry' => '1',
-            'database_entry_id' => '59999999',
+            'database_entry_id' => $requestedEntryId,
             'database_entry_description' => 'Creator Testrumpf Datenbank',
             'database_entry_data' => 'Datenbanktext',
             'database_entry_category_id' => '1',
@@ -149,7 +153,10 @@ final class CreateRumpTest extends ActionTestCase
         self::assertSame('32', (string) $baseValues['special_slots']);
         self::assertSame(2, json_decode((string) $moduleLevels, true, flags: JSON_THROW_ON_ERROR)['1']['default']);
         self::assertSame('Creator Testrumpf Datenbank', $databaseEntry['description']);
-        self::assertSame('59999999', (string) $databaseEntry['id']);
+        $entryId = (int) $databaseEntry['id'];
+        if ($requestedEntryId !== '') {
+            self::assertSame((int) $requestedEntryId, $entryId);
+        }
         self::assertSame('19999', (string) $databaseEntry['object_id']);
         self::assertSame('20', (string) $databaseEntry['sort']);
         self::assertSame('21', (string) $connection->fetchOne('SELECT sort FROM stu_database_entrys WHERE id = ?', [6501001]));
@@ -161,6 +168,12 @@ final class CreateRumpTest extends ActionTestCase
         self::assertSame('1', (string) $connection->fetchOne('SELECT building_function FROM stu_rumps_buildingfunction WHERE rump_id = ?', [19999]));
         self::assertSame('1', (string) $connection->fetchOne('SELECT special FROM stu_rumps_specials WHERE rump_id = ?', [19999]));
         self::assertSame('12345', (string) $connection->fetchOne('SELECT building_id FROM stu_rumps_colonize_building WHERE rump_id = ?', [19999]));
+
+        $provider = $container->get(RumpCreatorDataProvider::class);
+        $template = $provider->getTemplates()->get(19999);
+        $categoryIds = array_column($provider->getOptions()->get('DATABASE_ENTRIES')->all(), 'categoryId', 'id');
+        self::assertSame($entryId, $template['databaseEntry']['id'] ?? null);
+        self::assertSame(1, $categoryIds[$entryId] ?? null);
 
         request::setMockVars([
             'B_UPDATE_RUMP' => '1',
@@ -204,7 +217,7 @@ final class CreateRumpTest extends ActionTestCase
             'base_sensor_range' => '27',
             'base_warpdrive' => '28',
             'special_slots' => '29',
-            'database_id' => '59999999',
+            'database_id' => (string) $entryId,
             'update_database_entry' => '1',
             'database_entry_description' => 'Bearbeiteter Datenbankeintrag',
             'database_entry_data' => 'Bearbeiteter Datenbanktext',
@@ -218,8 +231,8 @@ final class CreateRumpTest extends ActionTestCase
         self::assertSame('Bearbeiteter Creator Testrumpf', $connection->fetchOne('SELECT name FROM stu_rump WHERE id = ?', [19999]));
         self::assertSame('16', (string) $connection->fetchOne('SELECT prestige FROM stu_rump WHERE id = ?', [19999]));
         self::assertSame('24', (string) $connection->fetchOne('SELECT base_hull FROM stu_rump_base_values WHERE rump_id = ?', [19999]));
-        self::assertSame('Bearbeiteter Datenbankeintrag', $connection->fetchOne('SELECT description FROM stu_database_entrys WHERE id = ?', [59999999]));
-        self::assertSame('Bearbeiteter Datenbanktext', $connection->fetchOne('SELECT data FROM stu_database_entrys WHERE id = ?', [59999999]));
+        self::assertSame('Bearbeiteter Datenbankeintrag', $connection->fetchOne('SELECT description FROM stu_database_entrys WHERE id = ?', [$entryId]));
+        self::assertSame('Bearbeiteter Datenbanktext', $connection->fetchOne('SELECT data FROM stu_database_entrys WHERE id = ?', [$entryId]));
         self::assertFalse((bool) $connection->fetchOne('SELECT COUNT(*) FROM stu_rump_module_level WHERE rump_id = ?', [19999]));
         self::assertFalse((bool) $connection->fetchOne('SELECT COUNT(*) FROM stu_rump_costs WHERE rump_id = ?', [19999]));
         self::assertFalse((bool) $connection->fetchOne('SELECT COUNT(*) FROM stu_rumps_module_special WHERE rump_id = ?', [19999]));

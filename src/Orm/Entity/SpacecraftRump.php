@@ -406,7 +406,7 @@ class SpacecraftRump
 
     public function getDatabaseId(): ?int
     {
-        return $this->database_id;
+        return $this->databaseEntry?->getId();
     }
 
     public function getCommodityId(): ?int
