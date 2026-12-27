@@ -13,18 +13,21 @@ use Stu\Orm\Entity\ModuleSpecial;
 final class ModuleSpecialRepository extends EntityRepository implements ModuleSpecialRepositoryInterface
 {
     #[\Override]
-    public function getAllForRumpCreator(): array
+    public function getModuleIdsBySpecialId(): array
     {
-        return array_map(
-            fn (array $special): array => [
-                'id' => (int) $special['id'],
-                'module_id' => (int) $special['module_id'],
-                'special_id' => (int) $special['special_id']
-            ],
-            $this->getEntityManager()->getConnection()->fetchAllAssociative(
-                'SELECT id, module_id, special_id FROM stu_modules_specials ORDER BY id'
-            )
-        );
+        $rows = $this->createQueryBuilder('ms')
+            ->select('DISTINCT ms.special_id AS specialId, ms.module_id AS moduleId')
+            ->orderBy('ms.special_id', 'ASC')
+            ->addOrderBy('ms.module_id', 'ASC')
+            ->getQuery()
+            ->getScalarResult();
+
+        $moduleIds = [];
+        foreach ($rows as $row) {
+            $moduleIds[(int) $row['specialId']][] = (int) $row['moduleId'];
+        }
+
+        return $moduleIds;
     }
 
     #[\Override]

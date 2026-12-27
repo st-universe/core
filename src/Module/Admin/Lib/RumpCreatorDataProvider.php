@@ -468,19 +468,19 @@ final class RumpCreatorDataProvider
 
     private function getModuleSpecials(): RumpCreatorData
     {
-        $specials = $this->moduleSpecialRepository->getAllForRumpCreator();
-
-        return new RumpCreatorData(array_map(
-            fn (array $special): array => [
-                'id' => $special['id'],
+        $specials = [];
+        foreach ($this->moduleSpecialRepository->getModuleIdsBySpecialId() as $specialId => $moduleIds) {
+            $specials[] = [
+                'id' => $specialId,
                 'name' => sprintf(
-                    'Modul %d – %s',
-                    $special['module_id'],
-                    ModuleSpecialAbilityEnum::tryFrom($special['special_id'])?->getDescription() ?? sprintf('Spezial-ID %d', $special['special_id'])
+                    count($moduleIds) === 1 ? 'Modul %s – %s' : 'Module %s – %s',
+                    implode(', ', $moduleIds),
+                    ModuleSpecialAbilityEnum::tryFrom($specialId)?->getDescription() ?? sprintf('Spezial-ID %d', $specialId)
                 )
-            ],
-            $specials
-        ));
+            ];
+        }
+
+        return new RumpCreatorData($specials);
     }
 
 }

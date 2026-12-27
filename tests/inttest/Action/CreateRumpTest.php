@@ -8,10 +8,13 @@ use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\TestWith;
 use request;
 use Stu\ActionTestCase;
+use Stu\Component\Spacecraft\SpacecraftModuleTypeEnum;
 use Stu\Module\Admin\Action\CreateRump;
 use Stu\Module\Admin\Lib\RumpCreatorDataProvider;
 use Stu\Module\Control\Component\Action\ActionContextFactoryInterface;
 use Stu\Module\Control\GameControllerInterface;
+use Stu\Orm\Entity\Module;
+use Stu\Orm\Repository\ModuleRepositoryInterface;
 
 final class CreateRumpTest extends ActionTestCase
 {
@@ -124,7 +127,7 @@ final class CreateRumpTest extends ActionTestCase
             'module_mandatory_11' => '1',
             'cost_commodity_ids' => ['2'],
             'cost_amounts' => ['33'],
-            'module_special_ids' => ['1'],
+            'module_special_ids' => ['4', '6', '7', '8'],
             'building_function_ids' => ['1'],
             'special_ability_ids' => ['1'],
             'colonization_building_id' => '12345',
@@ -164,16 +167,23 @@ final class CreateRumpTest extends ActionTestCase
         self::assertSame('23', (string) $connection->fetchOne('SELECT sort FROM stu_database_entrys WHERE id = ?', [$entryAfterGapId]));
         self::assertSame((string) $databaseEntry['id'], (string) $rump['database_id']);
         self::assertSame('33', (string) $connection->fetchOne('SELECT count FROM stu_rump_costs WHERE rump_id = ? AND commodity_id = ?', [19999, 2]));
-        self::assertSame('1', (string) $connection->fetchOne('SELECT module_special_id FROM stu_rumps_module_special WHERE rump_id = ?', [19999]));
+        $modules = $container->get(ModuleRepositoryInterface::class)
+            ->getBySpecialTypeAndRumpWithoutHost(SpacecraftModuleTypeEnum::SPECIAL, 19999);
+        self::assertEqualsCanonicalizing([19403, 19906, 20017, 21018], array_map(fn (Module $module): int => $module->getId(), $modules));
         self::assertSame('1', (string) $connection->fetchOne('SELECT building_function FROM stu_rumps_buildingfunction WHERE rump_id = ?', [19999]));
         self::assertSame('1', (string) $connection->fetchOne('SELECT special FROM stu_rumps_specials WHERE rump_id = ?', [19999]));
         self::assertSame('12345', (string) $connection->fetchOne('SELECT building_id FROM stu_rumps_colonize_building WHERE rump_id = ?', [19999]));
 
         $provider = $container->get(RumpCreatorDataProvider::class);
         $template = $provider->getTemplates()->get(19999);
-        $categoryIds = array_column($provider->getOptions()->get('DATABASE_ENTRIES')->all(), 'categoryId', 'id');
+        $options = $provider->getOptions();
+        $categoryIds = array_column($options->get('DATABASE_ENTRIES')->all(), 'categoryId', 'id');
         self::assertSame($entryId, $template['databaseEntry']['id'] ?? null);
         self::assertSame(1, $categoryIds[$entryId] ?? null);
+        $specialIds = array_column($options->get('MODULE_SPECIALS')->all(), 'id');
+        self::assertSame($specialIds, array_unique($specialIds));
+        self::assertEqualsCanonicalizing([4, 6, 7, 8], $template['moduleSpecialIds']);
+        self::assertSame([], array_diff($template['moduleSpecialIds'], $specialIds));
 
         request::setMockVars([
             'B_UPDATE_RUMP' => '1',

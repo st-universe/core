@@ -850,16 +850,16 @@ final class CreateRump implements ActionControllerInterface
         if ($idList === null) {
             return null;
         }
-        $ids = $idList->all();
-        foreach ($ids as $id) {
-            if ($this->moduleSpecialRepository->find($id) === null) {
+        $moduleIdsBySpecialId = $this->moduleSpecialRepository->getModuleIdsBySpecialId();
+        foreach ($idList->all() as $id) {
+            if (!isset($moduleIdsBySpecialId[$id])) {
                 $this->preserveFormValues($context);
                 $context->getInfo()->addInformation(sprintf(_('Spezialmodul mit der ID %d existiert nicht'), $id));
                 return null;
             }
         }
 
-        return new RumpCreatorData($ids);
+        return $idList;
     }
 
     private function readBuildingFunctionIds(ActionControllerContext $context): ?RumpCreatorData

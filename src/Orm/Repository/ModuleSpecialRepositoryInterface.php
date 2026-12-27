@@ -13,9 +13,9 @@ use Stu\Orm\Entity\ModuleSpecial;
 interface ModuleSpecialRepositoryInterface extends ObjectRepository
 {
     /**
-     * @return list<array{id: int, module_id: int, special_id: int}>
+     * @return array<int, list<int>>
      */
-    public function getAllForRumpCreator(): array;
+    public function getModuleIdsBySpecialId(): array;
 
     /**
      * @return list<ModuleSpecial>
