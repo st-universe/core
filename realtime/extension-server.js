@@ -30,7 +30,7 @@ for (const service of services) {
     process.exitCode = 1;
   });
   child.on("exit", (code, signal) => {
-    if (!stopping) {
+    if (!stopping && (signal || code !== 0)) {
       console.error(`[realtime:${service.id}] stopped (${signal || code})`);
       process.exitCode = code || 1;
     }

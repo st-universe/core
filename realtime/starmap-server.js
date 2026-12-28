@@ -61,6 +61,12 @@ const wss = new WebSocketServer({
 	}
 });
 
+wss.on("error", function (error) {
+	if (error.code !== "EADDRINUSE") throw error;
+	console.error(`STU-Sternenkarte kann Port ${PORT} auf ${HOST} nicht öffnen. Der Port ist bereits belegt. Prüfe, ob composer dev:serve-node schon läuft`);
+	process.exit(1);
+});
+
 wss.on("connection", function (ws, request) {
 	handleConnection(ws, request).catch(function (error) {
 		console.error("WebSocket connection failed:", error.message);

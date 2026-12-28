@@ -6,14 +6,15 @@ import { test } from "node:test";
 const source = fs.readFileSync(new URL("../../src/Public/static/js/userStarmap.js", import.meta.url), "utf8");
 
 function loadMap(fetch) {
-	const window = {};
+	const window = {
+		fetch, URLSearchParams, requestAnimationFrame: () => 1,
+		document: { readyState: "loading", addEventListener() {} }
+	};
+	window.window = window;
 	vm.runInNewContext(source.replace("window.initUserStarmap = initUserStarmap;", `
 		window.map = { handleRealtimeMessage, getContactStatsForField, addSensorSpacecraft, removeSensorSpacecraft,
 			scanField, appendSpacecraftTooltipHtml, buildScanControlsHtml };
-	`), {
-		window, fetch, URLSearchParams, requestAnimationFrame: () => 1,
-		document: { readyState: "loading", addEventListener() {} }
-	});
+	`), window);
 	return window.map;
 }
 
