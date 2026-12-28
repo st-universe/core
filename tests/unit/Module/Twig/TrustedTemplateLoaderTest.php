@@ -43,6 +43,7 @@ final class TrustedTemplateLoaderTest extends StuTestCase
         symlink($upload, $this->directory . '/extension/templates/upload.twig');
         $settings = $this->mock(StuConfigInterface::class);
         $settings->shouldReceive('getGameSettings->getWebroot')->andReturn($this->directory . '/src/Public');
+        $settings->shouldReceive('getGameSettings->getAssetsPath')->andReturn($this->directory . '/src/Public/assets');
         $settings->shouldReceive('getDebugSettings->isDebugMode')->andReturn(true);
         $config = new Config(json_encode(['extensions' => ['template-test' => ['enabled' => true, 'path' => $this->directory . '/extension']]]), new Json(), true);
         $registry = new ExtensionRegistry($config, $this->directory);
