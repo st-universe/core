@@ -513,7 +513,7 @@ function actionToInnerContent(action, params, title, page) {
 }
 
 var isUpdateInProgress = false;
-function switchInnerContent(view, title, params, page, stateUrl) {
+function switchInnerContent(view, title, params, page, stateUrl, options = {}) {
 	if (isUpdateInProgress) {
 		return;
 	}
@@ -525,7 +525,7 @@ function switchInnerContent(view, title, params, page, stateUrl) {
 
 	closeAjaxWindow();
 
-	url = `?${view}=1`;
+	let url = `?${view}=1`;
 	if (page) {
 		url = page + url;
 	}
@@ -534,12 +534,15 @@ function switchInnerContent(view, title, params, page, stateUrl) {
 		url += `&${params}`;
 	}
 
-	switchUrl = url + "&switch=1";
-
-	new Ajax.Request(switchUrl, {
+	const request = new Ajax.Request(url + "&switch=1", {
 		onComplete: function (response) {
 			isUpdateInProgress = false;
 
+			if (options.onUnavailable && (!response.status || [204, 408, 429].includes(response.status)
+				|| response.status >= 500 || (response.status === 200 && !response.responseText.trim()))) {
+				options.onUnavailable();
+				return;
+			}
 			if (response.status === 204) {
 				return;
 			}
@@ -553,7 +556,11 @@ function switchInnerContent(view, title, params, page, stateUrl) {
 				let doc = new DOMParser().parseFromString(title, "text/html");
 				document.title = doc.body.textContent || "";
 			}
-			window.history.pushState(null, title, stateUrl ?? url);
+			if (options.replaceHistory) {
+				window.history.replaceState(null, title, stateUrl ?? url);
+			} else {
+				window.history.pushState(null, title, stateUrl ?? url);
+			}
 			if (page) {
 				window.scrollTo(0, 0);
 			}
@@ -572,8 +579,13 @@ function switchInnerContent(view, title, params, page, stateUrl) {
 		}
 
 		},
-		method: "get",
+		method: options.post ? "post" : "get",
+		parameters: options.post || "",
+		updateInnerContent: true,
 	});
+	if (options.timeout) {
+		request.transport.timeout = options.timeout;
+	}
 }
 
 function showTransfer(

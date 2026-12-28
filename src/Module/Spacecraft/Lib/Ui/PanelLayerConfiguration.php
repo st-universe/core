@@ -33,7 +33,8 @@ class PanelLayerConfiguration
         Location $panelCenter,
         User $currentUser,
         bool $tachyonFresh,
-        bool $isShipOnLevel
+        bool $isShipOnLevel,
+        bool $recordExploration = true
     ): void {
 
         $spacecraft = $wrapper->get();
@@ -58,7 +59,9 @@ class PanelLayerConfiguration
                 throw new RuntimeException('this should not happen');
             }
             $panelLayerCreation->addMapLayer($layer);
-            $this->createUserMapEntries($wrapper, $layer, $currentUser);
+            if ($recordExploration) {
+                $this->createUserMapEntries($wrapper, $layer, $currentUser);
+            }
         } else {
             $panelLayerCreation
                 ->addSystemLayer()

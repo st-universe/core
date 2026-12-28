@@ -22,6 +22,8 @@ class VisualNavPanel extends AbstractVisualPanel
 
     private ?bool $isOnShipLevel = null;
 
+    private bool $recordExploration = true;
+
     public function __construct(
         PanelLayerCreationInterface $panelLayerCreation,
         private PanelLayerConfiguration $panelLayerConfiguration,
@@ -50,7 +52,8 @@ class VisualNavPanel extends AbstractVisualPanel
             $this->getPanelCenter(),
             $this->user,
             $this->tachyonFresh,
-            $this->isOnShipLevel()
+            $this->isOnShipLevel(),
+            $this->recordExploration
         );
 
         $this->layers = $this->panelLayerCreation->build($this, $this->getPanelCenter());
@@ -74,7 +77,14 @@ class VisualNavPanel extends AbstractVisualPanel
         return $this->wrapper->get()->isStation() ? 50 : 33;
     }
 
-    private function isOnShipLevel(): bool
+    public function withoutExploration(): self
+    {
+        $this->recordExploration = false;
+
+        return $this;
+    }
+
+    public function isOnShipLevel(): bool
     {
         if ($this->isOnShipLevel === null) {
             $this->isOnShipLevel = $this->wrapper->get()->getLocation() === $this->getPanelCenter();
@@ -83,7 +93,7 @@ class VisualNavPanel extends AbstractVisualPanel
         return $this->isOnShipLevel;
     }
 
-    private function getPanelCenter(): Location
+    public function getPanelCenter(): Location
     {
         if ($this->panelCenter === null) {
             $this->panelCenter = $this->determinePanelCenter();
