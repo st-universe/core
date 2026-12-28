@@ -10,7 +10,10 @@ use Stu\Component\Borg\BorgSphereAttackContext;
 use Stu\Component\Building\BuildingManagerInterface;
 use Stu\Component\Crew\Skill\Event\CrewExperienceEvent;
 use Stu\Component\Crew\Skill\SkillEnhancementEnum;
+use Stu\Component\Spacecraft\Event\SpacecraftShotEvent;
 use Stu\Component\Spacecraft\SpacecraftModuleTypeEnum;
+use Stu\Component\Spacecraft\System\SpacecraftSystemTypeEnum;
+use Stu\Lib\Damage\DamageWrapper;
 use Stu\Lib\Information\InformationInterface;
 use Stu\Lib\Map\FieldTypeEffectEnum;
 use Stu\Module\Colony\Lib\Damage\ApplyBuildingDamageInterface;
@@ -20,6 +23,7 @@ use Stu\Module\Logging\LoggerUtilFactoryInterface;
 use Stu\Module\Logging\LoggerUtilInterface;
 use Stu\Module\Spacecraft\Lib\Battle\Party\BattlePartyInterface;
 use Stu\Module\Spacecraft\Lib\Battle\Provider\AttackerInterface;
+use Stu\Module\Spacecraft\Lib\Battle\Provider\SpacecraftAttacker;
 use Stu\Module\Spacecraft\Lib\Damage\ApplyDamageInterface;
 use Stu\Module\Spacecraft\Lib\Destruction\SpacecraftDestroyerInterface;
 use Stu\Module\Spacecraft\Lib\Destruction\SpacecraftDestructionCauseEnum;
@@ -117,12 +121,35 @@ abstract class AbstractWeaponPhase
         return $modules->first();
     }
 
-    protected function awardEvasionExperience(Spacecraft $spacecraft): void
-    {
-        $this->eventDispatcher->dispatch(new CrewExperienceEvent(
-            $spacecraft,
-            SkillEnhancementEnum::EVADE_ATTACK
-        ));
+    protected function resolveShot(
+        AttackerInterface $attacker,
+        SpacecraftWrapperInterface $targetWrapper,
+        SpacecraftSystemTypeEnum $weapon,
+        InformationInterface $message,
+        ?DamageWrapper $damage = null
+    ): void {
+        $target = $targetWrapper->get();
+        $source = $attacker instanceof SpacecraftAttacker ? $attacker->getSpacecraft() : null;
+        $condition = $source !== null ? $target->getCondition() : null;
+        $shield = $condition?->getShield();
+        $hull = $condition?->getHull();
+
+        if ($damage === null) {
+            $this->eventDispatcher->dispatch(new CrewExperienceEvent($target, SkillEnhancementEnum::EVADE_ATTACK));
+        } else {
+            $this->applyDamage->damage($damage, $targetWrapper, $message);
+        }
+
+        if ($source !== null && $condition !== null) {
+            $this->eventDispatcher->dispatch(new SpacecraftShotEvent(
+                $source,
+                $target,
+                $weapon,
+                $damage !== null,
+                $condition->getShield() < $shield,
+                $condition->getHull() < $hull || $condition->isDestroyed()
+            ));
+        }
     }
 
     protected function getUser(int $userId): User

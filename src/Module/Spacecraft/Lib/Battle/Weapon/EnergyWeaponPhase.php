@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Stu\Module\Spacecraft\Lib\Battle\Weapon;
 
 use Stu\Component\Spacecraft\SpacecraftModuleTypeEnum;
+use Stu\Component\Spacecraft\System\SpacecraftSystemTypeEnum;
 use Stu\Lib\Damage\DamageWrapper;
 use Stu\Lib\Information\InformationWrapper;
 use Stu\Module\Spacecraft\Lib\Battle\Party\BattlePartyInterface;
@@ -73,7 +74,7 @@ final class EnergyWeaponPhase extends AbstractWeaponPhase implements EnergyWeapo
                 $hitChance * (100 - $evadeChance) < $this->stuRandom->rand(1, 10000)
             ) {
                 $message->add("Die " . $target->getName() . " wurde verfehlt");
-                $this->awardEvasionExperience($target);
+                $this->resolveShot($attacker, $targetWrapper, SpacecraftSystemTypeEnum::PHASER, $message);
                 continue;
             }
             $isCritical = $this->isCritical($weapon, $target->isCloaked());
@@ -87,7 +88,7 @@ final class EnergyWeaponPhase extends AbstractWeaponPhase implements EnergyWeapo
             $damage_wrapper->setPirateWrath($this->getUser($attacker->getUserId()), $target);
             $this->setWeaponShieldModificator($target, $weapon, $damage_wrapper);
 
-            $this->applyDamage->damage($damage_wrapper, $targetWrapper, $message);
+            $this->resolveShot($attacker, $targetWrapper, SpacecraftSystemTypeEnum::PHASER, $message, $damage_wrapper);
 
             if ($target->getCondition()->isDestroyed()) {
 

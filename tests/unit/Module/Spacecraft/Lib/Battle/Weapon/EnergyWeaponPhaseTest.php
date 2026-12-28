@@ -10,6 +10,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Stu\Component\Borg\BorgSphereAttackContext;
 use Stu\Component\Building\BuildingManagerInterface;
+use Stu\Component\Spacecraft\Event\SpacecraftShotEvent;
+use Stu\Component\Spacecraft\System\SpacecraftSystemTypeEnum;
 use Stu\Lib\Map\FieldTypeEffectEnum;
 use Stu\Module\Colony\Lib\Damage\ApplyBuildingDamageInterface;
 use Stu\Module\Control\StuRandom;
@@ -17,6 +19,7 @@ use Stu\Module\History\Lib\EntryCreatorInterface;
 use Stu\Module\Ship\Lib\ShipWrapperInterface;
 use Stu\Module\Spacecraft\Lib\Battle\Party\BattlePartyInterface;
 use Stu\Module\Spacecraft\Lib\Battle\Provider\EnergyAttackerInterface;
+use Stu\Module\Spacecraft\Lib\Battle\Provider\SpacecraftAttacker;
 use Stu\Module\Spacecraft\Lib\Battle\SpacecraftAttackCauseEnum;
 use Stu\Module\Spacecraft\Lib\Damage\ApplyDamageInterface;
 use Stu\Module\Spacecraft\Lib\Destruction\SpacecraftDestructionCauseEnum;
@@ -26,6 +29,7 @@ use Stu\Module\Spacecraft\Lib\Message\MessageFactoryInterface;
 use Stu\Module\Spacecraft\Lib\Message\MessageInterface;
 use Stu\Orm\Entity\Map;
 use Stu\Orm\Entity\Ship;
+use Stu\Orm\Entity\SpacecraftCondition;
 use Stu\Orm\Entity\SpacecraftRump;
 use Stu\Orm\Entity\User;
 use Stu\Orm\Entity\Weapon;
@@ -96,8 +100,11 @@ class EnergyWeaponPhaseTest extends StuTestCase
     #[DataProvider('stoppingHits')]
     public function testFireStopsAfterTheFirstDestroyingOrDisablingHit(bool $disabled): void
     {
-        $attacker = $this->mock(EnergyAttackerInterface::class);
+        $source = $this->mock(Ship::class);
+        $attacker = $this->mock(SpacecraftAttacker::class);
+        $attacker->shouldReceive('getSpacecraft')->once()->andReturn($source);
         $target = $this->mock(Ship::class);
+        $condition = new SpacecraftCondition($target)->setShield(20)->setHull(80);
         $targetWrapper = $this->mock(ShipWrapperInterface::class);
         $weapon = $this->mock(Weapon::class);
         $user = $this->mock(User::class);
@@ -194,9 +201,9 @@ class EnergyWeaponPhaseTest extends StuTestCase
         $target->shouldReceive('getUser')
             ->withNoArgs()
             ->andReturn($targetUser);
-        $target->shouldReceive('getCondition->isDestroyed')
+        $target->shouldReceive('getCondition')
             ->withNoArgs()
-            ->andReturn(!$disabled);
+            ->andReturn($condition);
         $target->shouldReceive('isStation')
             ->withNoArgs()
             ->andReturn(false);
@@ -250,10 +257,23 @@ class EnergyWeaponPhaseTest extends StuTestCase
         $this->applyDamage->shouldReceive('damage')
             ->with(Mockery::any(), $targetWrapper, $message)
             ->once()
-            ->andReturnUsing(function () use ($disabled, $target): void {
+            ->andReturnUsing(function () use ($disabled, $target, $condition): void {
+                $condition->setShield(0)->setHull($disabled ? 80 : 0)->setIsDestroyed(!$disabled);
                 if ($disabled) {
                     $this->borgSphereAttackContext->stopBattleAfterDisabling($target);
                 }
+            });
+
+        $this->eventDispatcher->shouldReceive('dispatch')
+            ->once()
+            ->andReturnUsing(static function (SpacecraftShotEvent $shot) use ($source, $target, $disabled): SpacecraftShotEvent {
+                self::assertSame($source, $shot->source);
+                self::assertSame($target, $shot->target);
+                self::assertSame(SpacecraftSystemTypeEnum::PHASER, $shot->weapon);
+                self::assertTrue($shot->hit);
+                self::assertTrue($shot->shieldDamage);
+                self::assertSame(!$disabled, $shot->hullDamage);
+                return $shot;
             });
 
         if ($disabled) {

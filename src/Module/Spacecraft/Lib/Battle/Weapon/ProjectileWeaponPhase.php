@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Stu\Module\Spacecraft\Lib\Battle\Weapon;
 
 use Stu\Component\Spacecraft\SpacecraftModuleTypeEnum;
+use Stu\Component\Spacecraft\System\SpacecraftSystemTypeEnum;
 use Stu\Lib\Damage\DamageWrapper;
 use Stu\Lib\Information\InformationWrapper;
 use Stu\Module\Spacecraft\Lib\Battle\Party\BattlePartyInterface;
@@ -68,7 +69,7 @@ final class ProjectileWeaponPhase extends AbstractWeaponPhase implements Project
             $evadeChance = $this->getEvadeChance($targetWrapper);
             if ($hitchance * (100 - $evadeChance) < random_int(1, 10000)) {
                 $message->add("Die " . $target->getName() . " wurde verfehlt");
-                $this->awardEvasionExperience($target);
+                $this->resolveShot($attacker, $targetWrapper, SpacecraftSystemTypeEnum::TORPEDO, $message);
                 continue;
             }
 
@@ -80,7 +81,7 @@ final class ProjectileWeaponPhase extends AbstractWeaponPhase implements Project
             $damage_wrapper->setPirateWrath($this->getUser($attacker->getUserId()), $target);
             $this->setTorpedoHullModificator($target, $torpedo, $damage_wrapper);
 
-            $this->applyDamage->damage($damage_wrapper, $targetWrapper, $message);
+            $this->resolveShot($attacker, $targetWrapper, SpacecraftSystemTypeEnum::TORPEDO, $message, $damage_wrapper);
 
             if ($target->getCondition()->isDestroyed()) {
                 $this->checkForSpacecraftDestruction(
