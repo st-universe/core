@@ -22,6 +22,7 @@
 
     <div class="userStarmapLayout">
         <div class="userStarmapStage">
+            {% for template in EXTENSIONS.templates('starmap.background') %}{% include template %}{% endfor %}
             <canvas id="userStarmapCanvas"></canvas>
             <div id="userStarmapLoading" class="userStarmapLoading">Lade Karte. 0%</div>
             <div id="userStarmapTooltip" class="userStarmapTooltip"></div>
@@ -102,7 +103,7 @@
     if (typeof initUserStarmap === 'function') {
         initUserStarmap();
     } else if (typeof appendJsAsync === 'function') {
-        appendJsAsync('{{ JAVASCRIPTPATH }}/js/userStarmap.js?v=user-starmap-server-tracking', function () {
+        appendJsAsync('{{ JAVASCRIPTPATH }}/js/userStarmap.js?v=user-starmap-background', function () {
             if (typeof initUserStarmap === 'function') {
                 initUserStarmap();
             }

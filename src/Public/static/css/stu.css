@@ -938,7 +938,14 @@ div.lssobj {
   background: #000000;
 }
 
+.userStarmapStage [data-starmap-background] {
+  position: absolute;
+  pointer-events: none;
+  overflow: hidden;
+}
+
 #userStarmapCanvas {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;

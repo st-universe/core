@@ -58,7 +58,7 @@ window.assetUrl ??= (url) => url;
 
 	function initUserStarmap() {
 		const root = document.getElementById("userStarmap");
-		if (!root) {
+		if (!root || document.readyState === "loading") {
 			return;
 		}
 		if (root.dataset.userStarmapInitialized === "1") {
@@ -67,8 +67,10 @@ window.assetUrl ??= (url) => url;
 		root.dataset.userStarmapInitialized = "1";
 
 		const canvas = document.getElementById("userStarmapCanvas");
+		const lifetime = new AbortController();
 		const state = {
 			root,
+			signal: lifetime.signal,
 			canvas,
 			ctx: canvas.getContext("2d"),
 			loading: document.getElementById("userStarmapLoading"),
@@ -91,6 +93,8 @@ window.assetUrl ??= (url) => url;
 			mapPixelHeight: 1,
 			mapImage: new Image(),
 			mapLoaded: false,
+			background: null,
+			loadId: 0,
 			dataLoaded: false,
 			drawQueued: false,
 			viewInitialized: false,
@@ -179,13 +183,23 @@ window.assetUrl ??= (url) => url;
 		resizeCanvas(state);
 		loadData(state);
 
+		const observer = new MutationObserver(function () {
+			if (root.isConnected) return;
+			observer.disconnect();
+			state.loadId++;
+			lifetime.abort();
+			stopLoading(state);
+			disableRealtimeContacts(state);
+		});
+		observer.observe(root.closest("#innerContent") || root.parentNode, { childList: true });
+
 		window.addEventListener("resize", function () {
 			resizeCanvas(state);
 			if (state.viewInitialized) {
 				clampView(state);
 			}
 			scheduleDraw(state);
-		});
+		}, { signal: state.signal });
 	}
 
 	function wireControls(state) {
@@ -243,7 +257,7 @@ window.assetUrl ??= (url) => url;
 			}
 
 			updateTooltip(state);
-		});
+		}, { signal: state.signal });
 
 		window.addEventListener("mouseup", function (event) {
 			if (!state.dragging) {
@@ -251,7 +265,7 @@ window.assetUrl ??= (url) => url;
 			}
 
 			finishDrag(state, event.clientX, event.clientY);
-		});
+		}, { signal: state.signal });
 
 		state.canvas.addEventListener("mouseleave", function () {
 			if (!state.dragging) {
@@ -392,11 +406,13 @@ window.assetUrl ??= (url) => url;
 	}
 
 	function loadData(state) {
+		const loadId = ++state.loadId;
 		setStatus(state, "Lade Kartendaten...");
 		startLoading(state, "Lade Kartendaten", 5);
 
-		fetch(state.dataUrl + "&ts=" + Date.now(), { cache: "no-store" })
+		fetch(state.dataUrl + "&ts=" + Date.now(), { cache: "no-store", signal: state.signal })
 			.then(function (response) {
+				if (loadId !== state.loadId) return;
 				if (!response.ok) {
 					throw new Error("Daten konnten nicht geladen werden");
 				}
@@ -404,11 +420,13 @@ window.assetUrl ??= (url) => url;
 				return response.json();
 			})
 			.then(function (data) {
+				if (loadId !== state.loadId || !state.root.isConnected) return;
 				setLoadingProgress(state, 35);
 				applyData(state, data);
-				loadMapImage(state, data.imageVersion);
+				loadBackground(state, data, loadId);
 			})
 			.catch(function () {
+				if (loadId !== state.loadId) return;
 				setStatus(state, "Fehler beim Laden");
 				stopLoading(state);
 			});
@@ -572,6 +590,7 @@ window.assetUrl ??= (url) => url;
 	}
 
 	function shouldKeepRealtimeConnection(state) {
+		if (state.signal?.aborted) return false;
 		return state.showSensorContacts
 			|| state.showSensorCoverage
 			|| state.showOwnShips
@@ -600,7 +619,7 @@ window.assetUrl ??= (url) => url;
 		state.realtimeConnecting = true;
 		setStatus(state, "Livekontakte werden geladen...");
 
-		fetch(state.realtimeUrl + "&ts=" + Date.now(), { cache: "no-store" })
+		fetch(state.realtimeUrl + "&ts=" + Date.now(), { cache: "no-store", signal: state.signal })
 			.then(function (response) {
 				if (!response.ok) {
 					throw new Error("Livekontakte konnten nicht geladen werden");
@@ -1128,19 +1147,76 @@ window.assetUrl ??= (url) => url;
 			: 1 - Math.pow(-2 * value + 2, 3) / 2;
 	}
 
-	function loadMapImage(state, imageVersion) {
+	async function loadBackground(state, data, loadId) {
+		const background = state.root.querySelector("[data-starmap-background]");
+		state.background = null;
+		state.mapLoaded = false;
+		if (!background?.loadMap) {
+			loadMapImage(state, data.imageVersion, loadId);
+			return;
+		}
+
+		background.hidden = true;
+		startLoading(state, "Lade Kartenhintergrund", 45);
+		let failed = false;
+		const fallback = () => {
+			if (failed || loadId !== state.loadId || !state.root.isConnected) return;
+			failed = true;
+			state.background = null;
+			background.hidden = true;
+			background.dispose?.();
+			loadMapImage(state, data.imageVersion, loadId);
+		};
+		try {
+			await background.loadMap(data.layer, fallback);
+			if (failed || loadId !== state.loadId || !state.root.isConnected) return;
+			const mask = new Path2D();
+			const size = state.cellSize;
+			if (data.fullyExplored) {
+				mask.rect(0, 0, state.mapPixelWidth, state.mapPixelHeight);
+			} else {
+				for (const run of state.visibleRuns) {
+					mask.rect((run.startX - 1) * size, (run.y - 1) * size, (run.endX - run.startX + 1) * size, size);
+				}
+			}
+			state.background = { element: background, mask, fallback };
+			state.mapImage = null;
+			finishMapLoad(state);
+		} catch {
+			fallback();
+		}
+	}
+
+	function finishMapLoad(state) {
+		state.mapLoaded = true;
+		if (!state.viewInitialized) {
+			fitToVisibleBounds(state);
+			state.viewInitialized = true;
+		}
+		setLoadingProgress(state, 100);
+		stopLoading(state);
+		setStatus(state, "Karte geladen");
+		scheduleDraw(state);
+	}
+
+	function loadMapImage(state, imageVersion, loadId) {
 		state.mapLoaded = false;
 		startLoading(state, "Lade Kartengrafik", Math.max(35, state.loadingProgress));
 
 		const xhr = new XMLHttpRequest();
+		const cancel = () => xhr.abort();
+		state.signal?.addEventListener("abort", cancel, { once: true });
+		xhr.onloadend = () => state.signal?.removeEventListener("abort", cancel);
 		xhr.open("GET", state.imageUrl + "&v=" + encodeURIComponent(imageVersion || "0") + "&download=" + Date.now(), true);
 		xhr.responseType = "blob";
 		xhr.onprogress = function (event) {
+			if (loadId !== state.loadId) return;
 			if (event.lengthComputable && event.total > 0) {
 				setLoadingProgress(state, 35 + Math.round((event.loaded / event.total) * 60));
 			}
 		};
 		xhr.onload = function () {
+			if (loadId !== state.loadId) return;
 			if (xhr.status !== 200) {
 				stopLoading(state);
 				setStatus(state, "Bild konnte nicht geladen werden");
@@ -1152,25 +1228,20 @@ window.assetUrl ??= (url) => url;
 			const objectUrl = URL.createObjectURL(xhr.response);
 			image.onload = function () {
 				URL.revokeObjectURL(objectUrl);
+				if (loadId !== state.loadId) return;
 				state.mapImage = image;
-				state.mapLoaded = true;
-				if (!state.viewInitialized) {
-					fitToVisibleBounds(state);
-					state.viewInitialized = true;
-				}
-				setLoadingProgress(state, 100);
-				stopLoading(state);
-				setStatus(state, "Karte geladen");
-				scheduleDraw(state);
+				finishMapLoad(state);
 			};
 			image.onerror = function () {
 				URL.revokeObjectURL(objectUrl);
+				if (loadId !== state.loadId) return;
 				stopLoading(state);
 				setStatus(state, "Bild konnte nicht geladen werden");
 			};
 			image.src = objectUrl;
 		};
 		xhr.onerror = function () {
+			if (loadId !== state.loadId) return;
 			stopLoading(state);
 			setStatus(state, "Bild konnte nicht geladen werden");
 		};
@@ -1185,7 +1256,7 @@ window.assetUrl ??= (url) => url;
 		state.drawQueued = true;
 		requestAnimationFrame(function () {
 			state.drawQueued = false;
-			draw(state);
+			if (state.root.isConnected) draw(state);
 		});
 	}
 
@@ -1205,7 +1276,26 @@ window.assetUrl ??= (url) => url;
 		ctx.scale(state.scale, state.scale);
 		ctx.translate(-state.viewX, -state.viewY);
 
-		if (state.mapLoaded) {
+		if (state.background) {
+			const { element, mask, fallback } = state.background;
+			try {
+				element.updateView({
+					left: AXIS_LEFT_WIDTH, top: AXIS_TOP_HEIGHT,
+					width: getMapViewportWidth(state), height: getMapViewportHeight(state),
+					x: state.viewX / state.cellSize, y: state.viewY / state.cellSize,
+					cellSize: state.cellSize * state.scale
+				});
+			} catch {
+				fallback();
+			}
+			if (state.background) {
+				element.hidden = false;
+				ctx.save();
+				ctx.clip(mask);
+				ctx.clearRect(0, 0, state.mapPixelWidth, state.mapPixelHeight);
+				ctx.restore();
+			}
+		} else if (state.mapLoaded) {
 			ctx.drawImage(state.mapImage, 0, 0, state.mapPixelWidth, state.mapPixelHeight);
 		}
 
@@ -1237,7 +1327,50 @@ window.assetUrl ??= (url) => url;
 		drawAxes(state, ctx);
 	}
 
+	function buildTerritoryOutlines(state) {
+		const colors = new Map();
+		for (const field of state.territoryFields) {
+			const color = field.territoryColor;
+			if (!colors.has(color)) {
+				colors.set(color, { area: new Path2D(), border: new Path2D() });
+			}
+			const { area, border } = colors.get(color);
+			const { x, y, size } = getFieldRect(state, field);
+			area.rect(x, y, size, size);
+			const edge = (dx, dy, x1, y1, x2, y2) => {
+				const neighbor = state.fieldByKey.get(fieldKey(field.x + dx, field.y + dy));
+				if (neighbor?.hasTerritory && neighbor.territoryColor === color
+					&& neighbor.territoryOwnerText === field.territoryOwnerText) return;
+				border.moveTo(x1, y1);
+				border.lineTo(x2, y2);
+			};
+			edge(0, -1, x, y, x + size, y);
+			edge(1, 0, x + size, y, x + size, y + size);
+			edge(0, 1, x + size, y + size, x, y + size);
+			edge(-1, 0, x, y + size, x, y);
+		}
+		return colors;
+	}
+
 	function drawTerritory(state, ctx) {
+		const overview = state.background ? clamp((30 - state.cellSize * state.scale) / 14, 0, 1) : 0;
+		if (overview > 0) {
+			state.background.outlines ??= buildTerritoryOutlines(state);
+			ctx.save();
+			ctx.lineWidth = 1.2 / state.scale;
+			ctx.lineCap = "square";
+			for (const [color, { area, border }] of state.background.outlines) {
+				ctx.fillStyle = ctx.strokeStyle = color;
+				ctx.globalAlpha = 0.13 * overview;
+				ctx.fill(area);
+				ctx.globalAlpha = 0.82 * overview;
+				ctx.stroke(border);
+			}
+			ctx.restore();
+			if (overview === 1) return;
+		}
+		ctx.save();
+		ctx.globalAlpha = 1 - overview;
 		const lineWidth = Math.max(1, 2 / state.scale);
 		ctx.lineWidth = lineWidth;
 		state.territoryFields.forEach(function (field) {
@@ -1245,6 +1378,7 @@ window.assetUrl ??= (url) => url;
 			ctx.strokeStyle = field.territoryColor;
 			ctx.strokeRect(rect.x + lineWidth / 2, rect.y + lineWidth / 2, rect.size - lineWidth, rect.size - lineWidth);
 		});
+		ctx.restore();
 	}
 
 	function drawEffects(state, ctx) {
