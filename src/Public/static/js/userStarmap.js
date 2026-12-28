@@ -1799,9 +1799,12 @@ window.assetUrl ??= (url) => url;
 		ctx.fillStyle = state.colors.axisText;
 		ctx.font = "11px sans-serif";
 		ctx.textBaseline = "middle";
+		const labelWidth = ctx.measureText(String(visibleEndX)).width;
+		const marginX = Math.ceil(labelWidth / 2) + 1;
+		const marginY = 6;
 		const labelStepX = getAxisLabelStep(
 			cellScreenSize,
-			Math.max(AXIS_MIN_LABEL_SPACING, ctx.measureText(String(visibleEndX)).width + 9)
+			Math.max(AXIS_MIN_LABEL_SPACING, labelWidth + 9)
 		);
 		const labelStepY = getAxisLabelStep(
 			cellScreenSize,
@@ -1817,7 +1820,7 @@ window.assetUrl ??= (url) => url;
 			}
 
 			const screenX = AXIS_LEFT_WIDTH + ((x - 0.5) * state.cellSize - state.viewX) * state.scale;
-			if (screenX < AXIS_LEFT_WIDTH - AXIS_MIN_LABEL_SPACING || screenX > state.canvasWidth + AXIS_MIN_LABEL_SPACING) {
+			if (screenX < AXIS_LEFT_WIDTH + marginX || screenX > state.canvasWidth - marginX) {
 				continue;
 			}
 
@@ -1831,7 +1834,7 @@ window.assetUrl ??= (url) => url;
 			}
 
 			const screenY = AXIS_TOP_HEIGHT + ((y - 0.5) * state.cellSize - state.viewY) * state.scale;
-			if (screenY < AXIS_TOP_HEIGHT - AXIS_MIN_LABEL_SPACING || screenY > state.canvasHeight + AXIS_MIN_LABEL_SPACING) {
+			if (screenY < AXIS_TOP_HEIGHT + marginY || screenY > state.canvasHeight - marginY) {
 				continue;
 			}
 

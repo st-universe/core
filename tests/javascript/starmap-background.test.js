@@ -72,6 +72,26 @@ test("the background follows the same fractional viewport, exploration and zoom 
 	assert.equal(requests.length, 0);
 });
 
+test("panning past partial cells keeps each coordinate within its own axis", async () => {
+	const { map, state } = setup({ loadMap() {}, updateView() {} });
+	const labels = [];
+	state.ctx.measureText = () => ({ width: 14 });
+	state.ctx.fillText = (text, x, y) => labels.push({ text, x, y });
+	Object.assign(state, { colors: {}, dataLoaded: true, scale: 2.4, viewX: 62.67 * 30, viewY: 16.67 * 30 });
+	await map.loadBackground(state, { ...data, fullyExplored: true }, 1);
+	map.draw(state);
+	assert.ok(labels.some(label => label.text === "64"));
+	assert.ok(labels.some(label => label.text === "18"));
+	for (const { x, y } of labels) {
+		if (y === 12) {
+			assert.ok(x >= 42 + 7 && x <= state.canvasWidth - 7);
+		} else {
+			assert.equal(x, 36);
+			assert.ok(y >= 24 + 6 && y <= state.canvasHeight - 6);
+		}
+	}
+});
+
 test("the overview keeps borders between owners and blends back to individual territory fields at close range", async () => {
 	const { map, state } = setup({ loadMap() {}, updateView() {} });
 	const fields = ["A", "A", "B"].map((territoryOwnerText, i) => ({
