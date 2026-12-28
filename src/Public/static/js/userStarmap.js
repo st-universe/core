@@ -193,13 +193,15 @@ window.assetUrl ??= (url) => url;
 		});
 		observer.observe(root.closest("#innerContent") || root.parentNode, { childList: true });
 
-		window.addEventListener("resize", function () {
+		const resize = () => {
 			resizeCanvas(state);
 			if (state.viewInitialized) {
 				clampView(state);
 			}
 			scheduleDraw(state);
-		}, { signal: state.signal });
+		};
+		window.addEventListener("resize", resize, { signal: state.signal });
+		document.addEventListener("fullscreenchange", resize, { signal: state.signal });
 	}
 
 	function wireControls(state) {
@@ -212,6 +214,8 @@ window.assetUrl ??= (url) => url;
 		});
 
 		document.getElementById("userStarmapFit").addEventListener("click", function () {
+			const projection = state.background?.element.projection;
+			if (projection) return projection.fit();
 			fitToVisibleBounds(state);
 			scheduleDraw(state);
 		});
@@ -235,7 +239,7 @@ window.assetUrl ??= (url) => url;
 		wireSectorSelect(state);
 
 		state.canvas.addEventListener("mousedown", function (event) {
-			if (event.button !== 0) {
+			if (event.button !== 0 || state.background?.element.projection) {
 				return;
 			}
 
@@ -256,6 +260,10 @@ window.assetUrl ??= (url) => url;
 				return;
 			}
 
+			if (state.background && event.target !== state.canvas) {
+				hideTooltip(state);
+				return;
+			}
 			updateTooltip(state);
 		}, { signal: state.signal });
 
@@ -276,11 +284,14 @@ window.assetUrl ??= (url) => url;
 		state.canvas.addEventListener("wheel", function (event) {
 			event.preventDefault();
 			const point = getCanvasPoint(state, event.clientX, event.clientY);
+			const projection = state.background?.element.projection;
+			if (projection) return projection.wheel(event, point.x, point.y);
 			const zoomFactor = event.deltaY < 0 ? 1.15 : 1 / 1.15;
 			zoomAtScreenPoint(state, point.x, point.y, zoomFactor);
 		}, { passive: false });
 
 		state.canvas.addEventListener("touchstart", function (event) {
+			if (state.background?.element.projection) return;
 			state.lastTouchAt = Date.now();
 			if (event.touches.length === 1) {
 				event.preventDefault();
@@ -296,6 +307,7 @@ window.assetUrl ??= (url) => url;
 		}, { passive: false });
 
 		state.canvas.addEventListener("touchmove", function (event) {
+			if (state.background?.element.projection) return;
 			state.lastTouchAt = Date.now();
 			if (event.touches.length === 1 && state.dragging) {
 				event.preventDefault();
@@ -310,6 +322,7 @@ window.assetUrl ??= (url) => url;
 		}, { passive: false });
 
 		state.canvas.addEventListener("touchend", function (event) {
+			if (state.background?.element.projection) return;
 			state.lastTouchAt = Date.now();
 			event.preventDefault();
 
@@ -394,10 +407,10 @@ window.assetUrl ??= (url) => url;
 	}
 
 	function resizeCanvas(state) {
-		const rect = state.canvas.parentElement.getBoundingClientRect();
+		const stage = state.canvas.parentElement;
 		const dpr = window.devicePixelRatio || 1;
-		state.canvasWidth = Math.max(1, Math.floor(rect.width));
-		state.canvasHeight = Math.max(1, Math.floor(rect.height));
+		state.canvasWidth = Math.max(1, stage.clientWidth);
+		state.canvasHeight = Math.max(1, stage.clientHeight);
 		state.canvas.width = Math.floor(state.canvasWidth * dpr);
 		state.canvas.height = Math.floor(state.canvasHeight * dpr);
 		state.canvas.style.width = state.canvasWidth + "px";
@@ -1168,7 +1181,32 @@ window.assetUrl ??= (url) => url;
 			loadMapImage(state, data.imageVersion, loadId);
 		};
 		try {
-			await background.loadMap(data.layer, fallback);
+			await background.loadMap(data.layer, fallback, {
+				canvas: state.canvas,
+				fields: state.fields,
+				colors: state.colors,
+				visibleRuns: data.fullyExplored ? null : state.visibleRuns,
+				redraw() {
+					hideTooltip(state);
+					scheduleDraw(state);
+				},
+				fit() {
+					fitToVisibleBounds(state);
+					scheduleDraw(state);
+				},
+				select(x, y) {
+					const field = getFieldAtScreen(state, x, y);
+					selectField(state, field);
+					return field;
+				},
+				center(x, y, cellSize) {
+					state.scale = clamp(cellSize / state.cellSize, MIN_SCALE, MAX_SCALE);
+					state.viewX = (x - 0.5) * state.cellSize - getMapViewportWidth(state) / (2 * state.scale);
+					state.viewY = (y - 0.5) * state.cellSize - getMapViewportHeight(state) / (2 * state.scale);
+					clampView(state);
+					scheduleDraw(state);
+				}
+			});
 			if (failed || loadId !== state.loadId || !state.root.isConnected) return;
 			const mask = new Path2D();
 			const size = state.cellSize;
@@ -1265,6 +1303,15 @@ window.assetUrl ??= (url) => url;
 		const ctx = state.ctx;
 		ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 		ctx.clearRect(0, 0, state.canvasWidth, state.canvasHeight);
+		const projection = state.background?.element.projection;
+		if (projection) {
+			try {
+				drawProjected(state, ctx, projection);
+				return;
+			} catch {
+				state.background?.fallback();
+			}
+		}
 		ctx.fillStyle = "#000000";
 		ctx.fillRect(0, 0, state.canvasWidth, state.canvasHeight);
 
@@ -1325,6 +1372,27 @@ window.assetUrl ??= (url) => url;
 
 		ctx.restore();
 		drawAxes(state, ctx);
+	}
+
+	function drawProjected(state, ctx, projection) {
+		state.background.element.hidden = false;
+		projection.updateView({
+			width: state.canvasWidth, height: state.canvasHeight,
+			grid: state.showGrid, territory: state.showTerritory,
+			effects: state.showEffects, impassable: state.showImpassable,
+			sector: getSectorById(state, state.selectedSectorId),
+			selection: state.selectedField,
+			coverage: state.showSensorCoverage ? state.sensorCoverageRuns : null
+		});
+		for (const field of state.iconFields) {
+			const icon = state.iconCache.get(field.icon);
+			if (!icon?.naturalWidth) continue;
+			const point = projection.project(field.x, field.y);
+			if (!point) continue;
+			const size = clamp(point.size, 5, state.cellSize);
+			ctx.drawImage(icon, point.x - size / 2, point.y - size / 2, size, size);
+		}
+		drawSpacecraftContacts({ ...state, scale: 1, projection }, ctx);
 	}
 
 	function buildTerritoryOutlines(state) {
@@ -1663,6 +1731,12 @@ window.assetUrl ??= (url) => url;
 	}
 
 	function drawContactCountAt(state, ctx, centerX, centerY, stats, alpha) {
+		if (state.projection) {
+			const point = state.projection.project(centerX / state.cellSize + 0.5, centerY / state.cellSize + 0.5);
+			if (!point) return;
+			centerX = point.x;
+			centerY = point.y;
+		}
 		const text = getContactDisplayText(stats);
 		const fontSize = 18 / state.scale;
 		const radius = Math.max(10 / state.scale, state.cellSize * 0.28);
@@ -1910,6 +1984,9 @@ window.assetUrl ??= (url) => url;
 	}
 
 	function getVisibleFieldBounds(state) {
+		if (state.projection) {
+			return { startX: 1, endX: state.layerWidth, startY: 1, endY: state.layerHeight };
+		}
 		return {
 			startX: clamp(Math.floor(state.viewX / state.cellSize) + 1, 1, state.layerWidth),
 			endX: clamp(Math.ceil((state.viewX + getMapViewportWidth(state) / state.scale) / state.cellSize), 1, state.layerWidth),
@@ -2074,6 +2151,11 @@ window.assetUrl ??= (url) => url;
 	}
 
 	function getFieldAtScreen(state, screenX, screenY) {
+		const projection = state.background?.element.projection;
+		if (projection) {
+			const point = projection.pick(screenX, screenY);
+			return point ? state.fieldByKey.get(fieldKey(point.x, point.y)) || null : null;
+		}
 		if (screenX < AXIS_LEFT_WIDTH || screenY < AXIS_TOP_HEIGHT || screenX > state.canvasWidth || screenY > state.canvasHeight) {
 			return null;
 		}
@@ -2717,6 +2799,8 @@ window.assetUrl ??= (url) => url;
 	}
 
 	function zoomAtViewportCenter(state, zoomFactor) {
+		const projection = state.background?.element.projection;
+		if (projection) return projection.zoom(zoomFactor);
 		zoomAtScreenPoint(
 			state,
 			AXIS_LEFT_WIDTH + getMapViewportWidth(state) / 2,

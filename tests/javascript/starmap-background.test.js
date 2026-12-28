@@ -149,6 +149,78 @@ test("a missing or unavailable renderer loads the original map image", async () 
 	}
 });
 
+test("the projected map uses the same camera for visible fields, icons, contacts and selection", async () => {
+	const projection = {
+		updateView(view) { this.view = view; },
+		project(x, y) { return x === 66 && y === 13 ? { x: 16, y: 20, size: 12 } : null; },
+		pick(x, y) { return x === 16 && y === 20 ? { x: 66, y: 13 } : { x: 67, y: 13 }; }
+	};
+	const element = {
+		projection,
+		loadMap(layer, fallback, controls) { this.controls = controls; },
+		updateView(view) { this.plan = view; }
+	};
+	const { map, state, requests, clips } = setup(element);
+	const selected = state.fieldByKey.get("66:13");
+	const icon = { naturalWidth: 20, complete: true };
+	const coverage = [{ y: 13, startX: 65, endX: 66 }];
+	Object.assign(state, {
+		colors: {}, scale: .08, fields: [selected], selectedField: selected, selectedSectorId: 4, fieldsPerSection: 20,
+		showSensorCoverage: true, sensorCoverageRuns: coverage, showGrid: true,
+		iconFields: [{ ...selected, icon: "station" }], iconCache: new Map([["station", icon]]),
+		showSensorContacts: true, spacecraftByField: new Map(), identifiedEnemyIds: new Set(),
+		sensorSpacecraftByField: new Map([
+			["66:13", { spacecrafts: [{ id: 1 }] }], ["65:13", { spacecrafts: [{ id: 2 }] }]
+		])
+	});
+	const circles = [], icons = [], counts = [];
+	state.ctx.arc = (x, y, radius) => circles.push([x, y, radius]);
+	state.ctx.drawImage = (...args) => icons.push(args);
+	state.ctx.fillText = (...args) => counts.push(args);
+	await map.loadBackground(state, data, 1);
+	map.draw(state);
+	assert.equal(element.controls.visibleRuns, state.visibleRuns);
+	assert.equal(element.controls.fields, state.fields);
+	assert.equal(projection.view.width, 842);
+	assert.equal(projection.view.height, 624);
+	assert.equal(projection.view.selection, selected);
+	assert.equal(projection.view.sector.id, 4);
+	assert.equal(projection.view.grid, true);
+	assert.equal(projection.view.coverage, coverage);
+	assert.equal(element.hidden, false);
+	assert.deepEqual(icons, [[icon, 10, 14, 12, 12]]);
+	assert.deepEqual(circles, [[16, 20, 10]]);
+	assert.deepEqual(counts, [["1", 16, 20.5]]);
+	assert.equal(map.getFieldAtScreen(state, 16, 20), selected);
+	assert.equal(map.getFieldAtScreen(state, 17, 20), null);
+	assert.equal(clips.length, 0);
+	state.showSensorCoverage = false;
+	map.draw(state);
+	assert.equal(projection.view.coverage, null);
+	element.projection = null;
+	element.controls.center(66, 13, 45);
+	map.draw(state);
+	assert.equal(map.getFieldAtScreen(state, 442, 324), selected);
+	assert.equal(element.plan.cellSize, 45);
+	assert.equal(clips.length, 1);
+	assert.equal(requests.length, 0);
+});
+
+test("a broken projection releases the camera and restores the ordinary map", async () => {
+	const element = {
+		loadMap() {},
+		projection: { updateView() { throw Error("unavailable"); } },
+		dispose() { this.projection = null; }
+	};
+	const { map, state, requests } = setup(element);
+	await map.loadBackground(state, data, 1);
+	map.draw(state);
+	assert.equal(element.hidden, true);
+	assert.equal(element.projection, null);
+	assert.equal(requests.length, 1);
+	assert.equal(state.background, null);
+});
+
 test("late background responses and failures cannot replace a newer map or restart a detached map", async () => {
 	let resolve, fail;
 	const element = {
