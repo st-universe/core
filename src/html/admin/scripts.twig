@@ -158,6 +158,9 @@
     </div>
 </form>
 <br />
+{% for template in EXTENSIONS.templates('admin.scripts.forms') %}
+    {% include template %}
+{% endfor %}
 <form action="/admin/index.php" method="post" name="spacecraftChargeForm" id="spacecraftChargeForm"
     onsubmit="return confirmSpacecraftChargeSubmit(this);">
     <input type="hidden" name="sstr" value="{{ SESSIONSTRING }}" />
