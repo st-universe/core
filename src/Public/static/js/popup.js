@@ -2,6 +2,7 @@ const ID = "popupWindow";
 const CONTENT_ID = "popupContent";
 
 var currentPopupType = null;
+let popupDrag = null;
 
 function isPopupOpen() {
 	const popup = document.getElementById(ID);
@@ -53,40 +54,45 @@ function showPopup(width = null, posX = null, posY = null, relative = true) {
 	popup.style.top = posY + 'px';
 }
 function hidePopup() {
+	popupDrag?.abort();
 	$(ID).style.display = 'none';
 	currentPopupType = null;
 }
 
 function enablePopupDrag() {
+	popupDrag?.abort();
+	document.getElementById('popup-drag')?.addEventListener('mousedown', startPopupDrag);
+}
 
+function startPopupDrag(event) {
+	if (event.button !== 0) return;
 	const popup = document.getElementById(ID);
-	const dragHandle = document.getElementById('popup-drag');
-	let offsetX = 0, offsetY = 0, isDragging = false;
-
-	dragHandle.addEventListener('mousedown', (e) => {
-		isDragging = true;
-		const rect = popup.getBoundingClientRect();
-		offsetX = e.clientX - rect.left;
-		offsetY = e.clientY - rect.top;
-		document.body.style.userSelect = 'none';
-	});
+	if (!popup) return;
+	popupDrag?.abort();
+	const drag = new AbortController();
+	popupDrag = drag;
+	const { signal } = drag;
+	const rect = popup.getBoundingClientRect();
+	const offsetX = event.clientX - rect.left;
+	const offsetY = event.clientY - rect.top;
+	const selection = document.body.style.userSelect;
+	document.body.style.userSelect = 'none';
+	signal.addEventListener('abort', () => {
+		document.body.style.userSelect = selection;
+		popupDrag = null;
+	}, { once: true });
 
 	document.addEventListener('mousemove', (e) => {
-		if (!isDragging) return;
 		const scrollLeft = window.pageXOffset || document.documentElement.scrollLeft;
 		const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
 
 		popup.style.left = (e.clientX - offsetX + scrollLeft) + 'px';
 		popup.style.top = (e.clientY - offsetY + scrollTop) + 'px';
-	});
-
-	document.addEventListener('mouseup', () => {
-		isDragging = false;
-		document.body.style.userSelect = '';
-	});
-
-	popupDragEnabled = true;
-};
+	}, { signal });
+	const stop = () => drag.abort();
+	document.addEventListener('mouseup', stop, { signal });
+	window.addEventListener('blur', stop, { signal });
+}
 
 function updatePopupAtElement(element, url, width, popupType = null) {
 
