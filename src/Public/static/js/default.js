@@ -517,6 +517,27 @@ function switchInnerContent(view, title, params, page, stateUrl, options = {}) {
 	if (isUpdateInProgress) {
 		return;
 	}
+	if (typeof view === "string" && view.startsWith("B_") && !options.actionChecked && typeof CustomEvent === "function") {
+		let finished = false;
+		const detail = {
+			action: view, params, post: options.post,
+			cancel() {
+				if (finished) return;
+				finished = true;
+				options.onCancel?.();
+			},
+			resume(actionParams) {
+				if (finished) return;
+				finished = true;
+				if (isUpdateInProgress) return options.onCancel?.();
+				switchInnerContent(view, title, params, page, stateUrl, { ...options, actionChecked: true, actionParams });
+			}
+		};
+		if (!document.dispatchEvent(new CustomEvent("stu:before-action", { detail, cancelable: true }))) {
+			return;
+		}
+		finished = true;
+	}
 	isUpdateInProgress = true;
 
 	if (isTutorial) {
@@ -534,7 +555,8 @@ function switchInnerContent(view, title, params, page, stateUrl, options = {}) {
 		url += `&${params}`;
 	}
 
-	const request = new Ajax.Request(url + "&switch=1", {
+	const extra = options.actionParams && new URLSearchParams(options.actionParams).toString();
+	const request = new Ajax.Request(url + (extra ? "&" + extra : "") + "&switch=1", {
 		onComplete: function (response) {
 			isUpdateInProgress = false;
 

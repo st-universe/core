@@ -82,6 +82,11 @@
 </div>
 {% endif %}
 {% else %}
+{% if ship.getFleet %}
+{% for template in EXTENSIONS.templates('ship.lss') %}
+{% include template %}
+{% endfor %}
+{% endif %}
 <table class="tcal">
     {% if ship.hasLss %}
     <tr>

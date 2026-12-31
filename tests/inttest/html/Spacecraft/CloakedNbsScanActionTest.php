@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Stu\Html\Spacecraft;
 
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Stu\TwigTestCase;
 use Twig\Environment;
 
+#[RunTestsInSeparateProcesses]
+#[PreserveGlobalState(false)]
 class CloakedNbsScanActionTest extends TwigTestCase
 {
     public function testCloakedUnwarpedShipCanOpenLimitedScanFromNbs(): void

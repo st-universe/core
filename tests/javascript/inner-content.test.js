@@ -7,6 +7,7 @@ const source = fs.readFileSync(new URL("../../src/Public/static/js/default.js", 
 
 function page() {
 	const requests = [], updates = [], history = [];
+	const document = new EventTarget();
 	const context = vm.createContext({
 		window: {
 			history: {
@@ -15,7 +16,7 @@ function page() {
 			},
 			location: {}, scrollTo() {}
 		},
-		document: { addEventListener() {} },
+		document, CustomEvent, URLSearchParams,
 		isTutorial: false, closeAjaxWindow() {},
 		$: id => ({ update: html => updates.push([id, html]) }),
 		Ajax: {
@@ -28,6 +29,48 @@ function page() {
 	vm.runInContext(source, context);
 	return { context, requests, updates, history };
 }
+
+test("Erweiterungen können vor einer Aktion abbrechen, ohne die Navigation zu sperren", () => {
+	const { context, requests, history } = page();
+	let action;
+	let cancelled = 0;
+	context.document.addEventListener("stu:before-action", event => {
+		event.preventDefault();
+		action = event.detail;
+	});
+	context.switchInnerContent("B_TEST", "", "id=41", "/ship.php", undefined, { onCancel: () => cancelled++ });
+	assert.equal(action.action, "B_TEST");
+	assert.equal(action.params, "id=41");
+	assert.equal(context.isUpdateInProgress, false);
+	action.cancel();
+	action.cancel();
+	action.resume();
+	assert.equal(cancelled, 1);
+	assert.deepEqual(requests, []);
+	assert.deepEqual(history, []);
+	context.switchInnerContent("SHOW_SPACECRAFT", "", "id=41");
+	assert.equal(requests.length, 1);
+});
+
+test("Eine bestätigte Aktion wird nur einmal fortgesetzt und hält die Bestätigung aus dem Browserverlauf", () => {
+	const { context, requests, history } = page();
+	const post = { type: "ship" };
+	let action;
+	context.document.addEventListener("stu:before-action", event => {
+		event.preventDefault();
+		action = event.detail;
+	});
+	context.switchInnerContent("B_TEST", "", "id=11", "/ship.php", undefined, { post });
+	assert.equal(action.post, post);
+	assert.equal(requests.length, 0);
+	action.resume({ confirmation: "a+b" });
+	assert.equal(requests[0].url, "/ship.php?B_TEST=1&id=11&confirmation=a%2Bb&switch=1");
+	assert.equal(requests[0].options.parameters, post);
+	requests[0].options.onComplete({ status: 200, responseText: "Aktualisiert" });
+	action.resume();
+	assert.equal(requests.length, 1);
+	assert.deepEqual(history, [["push", "/ship.php?B_TEST=1&id=11"]]);
+});
 
 test("Die klassische Navigation verwendet GET, behält die Historie und blockiert parallele Seitenwechsel", () => {
 	const { context, requests, updates, history } = page();
