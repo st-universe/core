@@ -49,11 +49,13 @@ final class StarmapRealtimeTokenFactory
     private function getSecret(): string
     {
         $environmentSecret = getenv('STU_REALTIME_SECRET');
-        $secret = $environmentSecret === false ? $this->config->get('game.map.encryptionKey') : $environmentSecret;
+        $secret = $environmentSecret === false
+            ? $this->config->get('realtime.secret', $this->config->get('game.map.encryptionKey'))
+            : $environmentSecret;
         if (!is_string($secret) || mb_strlen(trim($secret)) < 32
             || $secret === 'the key to encrypt map data'
             || $secret === $this->config->get('db.database')) {
-            throw new InvalidArgumentException('Configure a random STU_REALTIME_SECRET or game.map.encryptionKey with at least 32 characters');
+            throw new InvalidArgumentException('Configure a random STU_REALTIME_SECRET, realtime.secret or game.map.encryptionKey with at least 32 characters');
         }
 
         return $secret;

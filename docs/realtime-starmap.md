@@ -12,6 +12,7 @@ Einstellungen unter `realtime` in `config/config.json`:
 | `host`, `port` | Bind-Adresse des Node-Dienstes |
 | `path` | WebSocket-Endpunkt |
 | `webSocketUrl` | Vom Browser erreichbare WebSocket-URL |
+| `secret` | Eigener Signaturschlüssel der Sternenkarte je Spielinstanz |
 | `redisNamespace` | Präfix für Bewegungsstream und Coverage; Standard `stu` |
 | `coverageReloadMs` | Coverage-Aktualisierung; Standard 60000 ms |
 
@@ -24,18 +25,14 @@ Redis-Instanz und denselben Namespace verwenden
 Start über `npm run realtime:starmap`; Prozessüberwachung separat.
 Ein Reverse-Proxy muss WebSocket-Upgrades unterstützen, unter HTTPS ist WSS nötig
 
-PHP und Node benötigen denselben zufälligen Signaturschlüssel mit mindestens
-32 Zeichen. Ein sicherer vorhandener `game.map.encryptionKey` kann weiterverwendet
-werden. Die öffentliche Beispielbelegung und der Datenbankname werden abgewiesen;
-ein fehlender Schlüssel hat keinen Ersatzwert
+PHP und Node benötigen für dieselbe Instanz denselben zufälligen Signaturschlüssel
+mit mindestens 32 Zeichen. Für jede Instanz einen eigenen Wert erzeugen, etwa mit
+`openssl rand -hex 32`, und unter `realtime.secret` in der privaten Konfiguration
+eintragen. Die Pfade der vorhandenen Kartenbilder bleiben dabei unverändert
 
-Für einen neuen Schlüssel beispielsweise `openssl rand -hex 32` verwenden und den
-Wert in `game.map.encryptionKey` hinterlegen oder als `STU_REALTIME_SECRET` an beide
-Prozesse übergeben. Die Umgebungsvariable hat bei PHP und Node Vorrang; ein leerer
-Wert wird als Fehler abgewiesen. Bei einem Wechsel von `game.map.encryptionKey`
-müssen außerdem bestehende mit diesem Schlüssel verschlüsselte Kartendaten
-berücksichtigt werden. Ein eigener `STU_REALTIME_SECRET` erlaubt die Umstellung
-der Realtime-Signaturen unabhängig von der Kartenverschlüsselung
+`STU_REALTIME_SECRET` hat in beiden Prozessen Vorrang vor `realtime.secret`.
+Nur wenn beide fehlen, gilt der bisherige Wert aus `game.map.encryptionKey`.
+Ein ausdrücklich gesetzter leerer oder ungültiger Schlüssel führt zu einem Fehler
 
 Node liest `STU_CONFIG_PATH` oder `config/config.json`, ersatzweise
 `config/config.dist.json`. PHP verwendet seine zusammengeführten
@@ -47,8 +44,8 @@ Alte Tokens sind anschließend ungültig. Getrennte Installationen benötigen
 getrennte Namespaces, Signaturschlüssel und bei gemeinsamem Host unterschiedliche
 Bind-Adressen beziehungsweise Ports
 
-Nach Namespace-Änderungen Node neu starten und die Karte neu öffnen.
-Kein Redis-Neustart oder Leeren der Daten nötig. Der Namespace trennt nur
-Kartendaten, nicht sämtliche Core-Caches
+Nach Änderungen am Namensraum Node neu starten und die Karte neu öffnen.
+Die Redis-Daten bleiben erhalten. Den PHP-Cache trennt der eigene Namensraum
+`<Datenbank>:cache:`. Beim Leeren des Caches bleiben die Echtzeitdaten erhalten
 
 Optionale Module: [Extension-Deployment](extensions-deployment.md)

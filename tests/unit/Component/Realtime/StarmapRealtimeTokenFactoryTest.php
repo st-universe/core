@@ -33,8 +33,8 @@ final class StarmapRealtimeTokenFactoryTest extends StuTestCase
             try {
                 new StarmapRealtimeTokenFactory($config)->create(101, 2);
                 self::fail('Invalid signing secret was accepted');
-            } catch (InvalidArgumentException) {
-                $this->addToAssertionCount(1);
+            } catch (InvalidArgumentException $error) {
+                self::assertStringContainsString('STU_REALTIME_SECRET', $error->getMessage());
             }
         }
     }
@@ -71,12 +71,42 @@ final class StarmapRealtimeTokenFactoryTest extends StuTestCase
         self::assertFalse(openssl_decrypt(substr($first, 28), 'aes-256-gcm', hash('sha256', $secret, true), OPENSSL_RAW_DATA, substr($first, 0, 12), substr($first, 12, 16)));
     }
 
+    public function testInstanceSecretIsUsedForTokensAndScansEvenWithSharedMapImages(): void
+    {
+        $config = new Config([]);
+        $config->set('game.map.encryptionKey', str_repeat('m', 64));
+        $secret = str_repeat('r', 64);
+        $config->set('realtime.secret', $secret);
+        $factory = new StarmapRealtimeTokenFactory($config);
+        [$payload, $signature] = explode('.', $factory->create(101, 2));
+        self::assertSame(rtrim(strtr(base64_encode(hash_hmac('sha256', $payload, $secret, true)), '+/', '-_'), '='), $signature);
+        $scan = base64_decode($factory->encryptScan('scan'), true);
+        self::assertIsString($scan);
+        self::assertSame('scan', openssl_decrypt(substr($scan, 28), 'aes-256-gcm', hash('sha256', $secret, true), OPENSSL_RAW_DATA, substr($scan, 0, 12), substr($scan, 12, 16)));
+    }
+
+    public function testInvalidInstanceSecretCannotFallBackToMapKey(): void
+    {
+        foreach ([null, '', false, 1, str_repeat('x', 31), str_repeat(' ', 64)] as $secret) {
+            $config = new Config([]);
+            $config->set('game.map.encryptionKey', str_repeat('m', 64));
+            $config->set('realtime.secret', $secret);
+            try {
+                new StarmapRealtimeTokenFactory($config)->create(101, 2);
+                self::fail('Invalid instance secret was accepted');
+            } catch (InvalidArgumentException $error) {
+                self::assertStringContainsString('realtime.secret', $error->getMessage());
+            }
+        }
+    }
+
     public function testEnvironmentSecretHasPrecedence(): void
     {
         $secret = str_repeat('fedcba0987654321', 4);
         putenv('STU_REALTIME_SECRET=' . $secret);
         $config = new Config([]);
         $config->set('game.map.encryptionKey', str_repeat('a', 64));
+        $config->set('realtime.secret', str_repeat('b', 64));
         $token = new StarmapRealtimeTokenFactory($config)->create(101, 2);
         [$payload, $signature] = explode('.', $token);
         self::assertSame(rtrim(strtr(base64_encode(hash_hmac('sha256', $payload, $secret, true)), '+/', '-_'), '='), $signature);

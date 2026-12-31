@@ -36,8 +36,8 @@ final class CacheProvider implements CacheProviderInterface
                 $cacheSettings->getRedisPort()
             );
         }
-        $redis->setOption(Redis::OPT_PREFIX, $this->config->getDbSettings()->getDatabase());
+        $redis->setOption(Redis::OPT_PREFIX, $this->config->getDbSettings()->getDatabase() . ':');
 
-        return new RedisAdapter($redis);
+        return new RedisAdapter($redis, 'cache');
     }
 }
